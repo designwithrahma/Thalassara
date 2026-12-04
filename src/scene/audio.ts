@@ -1,3 +1,4 @@
+import type { Settings } from "./save";
 // Fully procedural underwater soundscape (WebAudio, no assets)
 
 type ToneOpts = {
@@ -16,6 +17,9 @@ const D_MINOR_PENT = [146.83, 174.61, 196.0, 220.0, 261.63, 293.66, 349.23, 392.
 export class AudioEngine {
   ctx: AudioContext | null = null;
   muted = false;
+  private volume = 0.7;
+  private effects = 0.8;
+  private paused = false;
   private master!: GainNode;
   private amb!: GainNode;
   private convolver!: ConvolverNode;
@@ -23,6 +27,7 @@ export class AudioEngine {
   private reverbGain!: GainNode;
   private noiseBuf!: AudioBuffer;
   private timer: number | null = null;
+  private chordTimer: number | null = null;
   private padGains: GainNode[] = [];
   private chordIdx = 0;
   private lastCoral = 0;
@@ -47,7 +52,7 @@ export class AudioEngine {
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(comp).connect(ctx.destination);
-    this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, ctx.currentTime, 0.8);
+    this.master.gain.setTargetAtTime(this.muted || this.paused ? 0 : this.volume, ctx.currentTime, 0.8);
 
     // reverb
     this.convolver = ctx.createConvolver();
@@ -78,6 +83,12 @@ export class AudioEngine {
     this.timer = window.setInterval(() => this.scheduler(), 900);
     document.addEventListener("visibilitychange", this.onVis);
   }
+
+  configure(s: Settings) {
+    this.volume=s.volume; this.effects=s.effects;this.muted=s.muted;
+    if(this.ctx) { this.master.gain.setTargetAtTime(this.muted || this.paused ? 0 : this.volume,this.ctx.currentTime,0.12); this.amb.gain.setTargetAtTime(s.ambient,this.ctx.currentTime,0.2); }
+  }
+  setPaused(paused: boolean) { this.paused=paused;this.setMuted(this.muted); }
 
   private onVis = () => {
     if (!this.ctx) return;
@@ -209,7 +220,7 @@ export class AudioEngine {
     const set = new Set(chords[this.chordIdx++ % chords.length]);
     const t = this.ctx.currentTime;
     this.padGains.forEach((g, i) => g.gain.setTargetAtTime(set.has(i) ? 0.022 : 0, t, 3.2));
-    window.setTimeout(() => this.nextChord(), 13000 + Math.random() * 4000);
+    this.chordTimer = window.setTimeout(() => this.nextChord(), 13000 + Math.random() * 4000);
   }
 
   private scheduler() {
@@ -227,7 +238,7 @@ export class AudioEngine {
 
   setMuted(m: boolean) {
     this.muted = m;
-    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.12);
+    if (this.ctx) this.master.gain.setTargetAtTime(m || this.paused ? 0 : this.volume, this.ctx.currentTime, 0.12);
   }
 
   /** 0 open water .. 1 deep inside a cave: darker, wetter */
@@ -249,11 +260,11 @@ export class AudioEngine {
       last = p;
     }
     const dry = ctx.createGain();
-    dry.gain.value = 1 - wet * 0.4;
+    dry.gain.value = this.effects * (1 - wet * 0.4);
     last.connect(dry).connect(this.master);
     if (wet > 0) {
       const w = ctx.createGain();
-      w.gain.value = wet;
+      w.gain.value = wet * this.effects;
       last.connect(w).connect(this.convolver);
     }
     void gainNode;
@@ -415,6 +426,7 @@ export class AudioEngine {
   }
 
   dispose() {
+    if (this.chordTimer !== null) window.clearTimeout(this.chordTimer);
     if (this.timer) window.clearInterval(this.timer);
     document.removeEventListener("visibilitychange", this.onVis);
     if (this.ctx) void this.ctx.close();
