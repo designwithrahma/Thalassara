@@ -145,12 +145,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 29017,
+                  "duration": 61437,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:28:58.645Z",
+                  "startTime": "2026-12-04T16:34:25.479Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -160,7 +160,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-90865fc833fe80de3516",
           "file": "expedition.spec.ts",
-          "line": 22,
+          "line": 56,
           "column": 1
         },
         {
@@ -179,12 +179,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 32574,
+                  "duration": 30971,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:29:27.769Z",
+                  "startTime": "2026-12-04T16:35:26.998Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -194,7 +194,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-0ff6a9d2f6dd893eec7c",
           "file": "expedition.spec.ts",
-          "line": 45,
+          "line": 135,
           "column": 1
         },
         {
@@ -213,12 +213,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10219,
+                  "duration": 12892,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:30:00.402Z",
+                  "startTime": "2026-12-04T16:35:57.991Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -228,7 +228,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-6d4be42c1a1f6881c2e7",
           "file": "expedition.spec.ts",
-          "line": 79,
+          "line": 263,
           "column": 1
         },
         {
@@ -247,12 +247,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12930,
+                  "duration": 9677,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:30:10.634Z",
+                  "startTime": "2026-12-04T16:36:10.921Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -262,7 +262,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-e6a4905599954d20134d",
           "file": "expedition.spec.ts",
-          "line": 89,
+          "line": 302,
           "column": 1
         },
         {
@@ -281,16 +281,16 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19473,
+                  "duration": 21727,
                   "errors": [],
                   "stdout": [
                     {
-                      "text": "WORKLOAD {\n  render: { frame: \u001b[33m65\u001b[39m, calls: \u001b[33m32\u001b[39m, triangles: \u001b[33m187006\u001b[39m, points: \u001b[33m1521\u001b[39m, lines: \u001b[33m0\u001b[39m },\n  memory: { geometries: \u001b[33m157\u001b[39m, textures: \u001b[33m16\u001b[39m },\n  gpu: \u001b[32m'WebKit WebGL'\u001b[39m\n}\n"
+                      "text": "WORKLOAD {\n  render: { frame: \u001b[33m67\u001b[39m, calls: \u001b[33m32\u001b[39m, triangles: \u001b[33m187006\u001b[39m, points: \u001b[33m1521\u001b[39m, lines: \u001b[33m0\u001b[39m },\n  memory: { geometries: \u001b[33m157\u001b[39m, textures: \u001b[33m16\u001b[39m },\n  gpu: \u001b[32m'WebKit WebGL'\u001b[39m\n}\n"
                     }
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:30:23.577Z",
+                  "startTime": "2026-12-04T16:36:20.609Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -300,7 +300,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-9ec15284acbafc898da1",
           "file": "expedition.spec.ts",
-          "line": 103,
+          "line": 356,
           "column": 1
         },
         {
@@ -319,7 +319,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10291,
+                  "duration": 14173,
                   "errors": [],
                   "stdout": [
                     {
@@ -328,7 +328,7 @@
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:30:43.064Z",
+                  "startTime": "2026-12-04T16:36:42.350Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -338,7 +338,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-4337c51c5978ea23e4dd",
           "file": "expedition.spec.ts",
-          "line": 112,
+          "line": 394,
           "column": 1
         },
         {
@@ -357,12 +357,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 22532,
+                  "duration": 21680,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:30:53.379Z",
+                  "startTime": "2026-12-04T16:36:56.548Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -372,7 +372,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-d1c89baef9a3adc5df91",
           "file": "expedition.spec.ts",
-          "line": 127,
+          "line": 422,
           "column": 1
         },
         {
@@ -391,7 +391,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12168,
+                  "duration": 14596,
                   "errors": [],
                   "stdout": [
                     {
@@ -400,7 +400,7 @@
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:31:15.931Z",
+                  "startTime": "2026-12-04T16:37:18.244Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -410,7 +410,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-0381723d1138d8a14083",
           "file": "expedition.spec.ts",
-          "line": 142,
+          "line": 479,
           "column": 1
         },
         {
@@ -429,12 +429,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 13485,
+                  "duration": 8368,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T16:31:28.116Z",
+                  "startTime": "2026-12-04T16:37:32.859Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -444,7 +444,7 @@
           ],
           "id": "58b0e299fbbf5848cf20-5d6bd176100dba7d81ea",
           "file": "expedition.spec.ts",
-          "line": 169,
+          "line": 536,
           "column": 1
         }
       ]
@@ -452,8 +452,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-04T16:28:58.120Z",
-    "duration": 183026.294,
+    "startTime": "2026-12-04T16:34:24.656Z",
+    "duration": 219333.813,
     "expected": 9,
     "skipped": 0,
     "unexpected": 0,

@@ -42,7 +42,7 @@ Raw intervals: [frame-sampling.json](evidence/frame-sampling.json). Both samples
 
 ## Build size
 
-Original single HTML: approximately 975.86 kB / 268.81 kB gzip. V2 after implementation: approximately 1,069.51 kB / 298.06 kB gzip. BVH/navigation and UI reliability add code; there is no claim of bundle-size reduction. Procedural art/audio avoid separate asset downloads. Dev-only browser/testing packages are not bundled into the app.
+Original single HTML: approximately 975.86 kB / 268.81 kB gzip. V2 after implementation: approximately 1,069.88 kB / 298.09 kB gzip. BVH/navigation and UI reliability add code; there is no claim of bundle-size reduction. Procedural art/audio avoid separate asset downloads. Dev-only browser/testing packages are not bundled into the app.
 
 ## Implemented optimizations
 

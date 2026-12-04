@@ -17,7 +17,7 @@ No browser binary/runtime is tracked. Normal local use should use `npx playwrigh
 
 ## Automated suites
 
-Final clean-install verification: **types pass, lint passes, 12 unit tests pass, 9 browser suites pass (3.1 minutes), production build passes, npm audit reports zero vulnerabilities**.
+Final clean-install verification: **types pass, lint passes, 12 unit tests pass, 9 browser suites pass (3.7 minutes), production build passes, npm audit reports zero vulnerabilities**.
 
 Unit tests: **12 passing** (9 save validation, 3 navigation sweep tests). Full browser output: [browser-results.json](evidence/browser-results.json).
 
