@@ -1,0 +1,118 @@
+[
+  {
+    "name": "baseline",
+    "preset": "original",
+    "samplesMs": [
+      1.8000000000465661,
+      1.599999999976717,
+      4.099999999976717,
+      7.5,
+      1.900000000023283,
+      1,
+      1.5,
+      1
+    ],
+    "averageMs": 2.5500000000029104,
+    "render": {
+      "frame": 66,
+      "calls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536
+    },
+    "memory": {
+      "geometries": 156,
+      "textures": 16
+    },
+    "pixelRatio": 1,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  {
+    "name": "v2",
+    "preset": "low",
+    "samplesMs": [
+      1.5,
+      1,
+      1.2999999999301508,
+      2.400000000023283,
+      8.099999999976717,
+      1,
+      0.7000000000698492,
+      0.8999999999068677
+    ],
+    "averageMs": 2.1124999999883585,
+    "render": {
+      "frame": 66,
+      "calls": 131,
+      "triangles": 222655,
+      "points": 1521,
+      "lines": 1536
+    },
+    "memory": {
+      "geometries": 155,
+      "textures": 16
+    },
+    "pixelRatio": 0.7,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  {
+    "name": "v2",
+    "preset": "medium",
+    "samplesMs": [
+      1.099999999976717,
+      4,
+      1,
+      3.099999999976717,
+      3.199999999953434,
+      5.5,
+      1.5,
+      1.2999999999301508
+    ],
+    "averageMs": 2.5874999999796273,
+    "render": {
+      "frame": 75,
+      "calls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536
+    },
+    "memory": {
+      "geometries": 155,
+      "textures": 16
+    },
+    "pixelRatio": 1,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  {
+    "name": "v2",
+    "preset": "high",
+    "samplesMs": [
+      1,
+      4.900000000023283,
+      3.699999999953434,
+      1.400000000023283,
+      1.400000000023283,
+      3.299999999930151,
+      1,
+      1.3000000000465661
+    ],
+    "averageMs": 2.25,
+    "render": {
+      "frame": 84,
+      "calls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536
+    },
+    "memory": {
+      "geometries": 155,
+      "textures": 16
+    },
+    "pixelRatio": 1,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  }
+]

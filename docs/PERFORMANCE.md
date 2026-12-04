@@ -1,0 +1,60 @@
+# Actual performance observations
+
+Date: 2026-12-04. These are **sandbox observations, not desktop/mobile certification**.
+
+## Environment
+
+- Linux x86_64 sandbox, 2 logical CPUs, reported Intel Xeon @ 2.60 GHz, KVM.
+- Headless Chromium 158.0.8127.0, Playwright; 960 × 600, device scale factor 1.
+- ANGLE Vulkan SwiftShader (software renderer), **not a physical GPU**.
+- Original build recreated from checkpoint `226e4e5c043388026ca645c61d98f2640eee7b8a`; V2 served by Vite.
+- Fixed plaza camera `(0,15,58)`, looking at `(0,4,-8)`.
+- Short, isolated samples; not a sustained exploration benchmark.
+
+## Rendering workload
+
+Single camera view, after initial shadow preparation:
+
+| Metric | Original | V2 Low | V2 Medium |
+|---|---:|---:|---:|
+| Draw calls | 143 | 131 | 143 |
+| Triangles | 234,885 | 222,655 | 234,885 |
+| Points | 2,496 | 1,521 | 2,496 |
+| Line primitives | 1,536 | 1,536 | 1,536 |
+| Renderer geometries in that sample | 156 | 155 | 155 |
+| Textures | 16 | 16 | 16 |
+| Pixel ratio | 1 | 0.7 | 1 |
+
+High was also sampled but the device's DPR=1 capped its resolution to the same size as Medium. It is **not** evidence of testing High on a high-DPI GPU. View-dependent counts vary greatly (the grotto screenshot reports far fewer calls due to culling).
+
+Raw measurements: [performance.json](evidence/performance.json). Synchronous `renderer.render()` + `gl.finish()` command-side averages were roughly 2–3 ms, but the later compositor/RAF samples were much slower. **Do not turn command submission timings into FPS claims.**
+
+## Actual RAF sampling
+
+A separate run resumed each world's real loop. Four warm-up frame intervals were discarded, then twelve intervals collected:
+
+| Run | Mean interval | Approximate rate over this short sample |
+|---|---:|---:|
+| Original | 1183.28 ms | 0.85 frames/s |
+| V2 Low | 416.66 ms | 2.40 frames/s |
+
+Raw intervals: [frame-sampling.json](evidence/frame-sampling.json). Both samples include long stalls and extreme variance; V2 Low includes 16.7 ms intervals followed by 1.47 s / 3.27 s stalls. They **do not establish a stable improvement ratio**. They demonstrate that this software-rendered sandbox does not meet the 30–60 FPS target and is unsuitable for certifying real-device performance. Browser correctness tests therefore freeze continuous rendering between actual screenshots and explicitly drive simulation frames.
+
+## Build size
+
+Original single HTML: approximately 975.86 kB / 268.81 kB gzip. V2 after implementation: approximately 1,069.51 kB / 298.06 kB gzip. BVH/navigation and UI reliability add code; there is no claim of bundle-size reduction. Procedural art/audio avoid separate asset downloads. Dev-only browser/testing packages are not bundled into the app.
+
+## Implemented optimizations
+
+- Retained original merged architecture, creature/coral instancing, seeded textures, particle systems and shared uniforms.
+- BVHs accelerate structural raycasts; AABB broad phase reduces collision triangle work.
+- Low preset: DPR 0.7 cap, no shadows/light shafts, 35% snow draw count, 55% rendered fish count.
+- Other DPR caps: Medium 1, High 1.5, Ultra 2; always bounded by display DPR.
+- Auto begins at a conservative mobile/desktop cap and uses **real elapsed**, not simulation-clamped dt. Two sustained slow three-second windows are needed to lower resolution; no rapid up/down oscillation.
+- Hidden tabs and blocking overlays skip rendering/simulation; resume resets timing.
+- Interaction hover raycasts remain throttled to approximately 90 ms.
+- Scene disposal releases geometry, materials, textures, BVHs, environment target and render context.
+
+## Outstanding performance work
+
+Real GPU/laptop/phone benchmarks, thermal/battery tests, GPU timer queries, long-session memory profiling, spatial creature obstacle avoidance, distance LOD, progressive/zone loading and advanced post-processing budgets remain unverified or unimplemented. Auto currently only lowers resolution and does not increase it after recovery. Medium/High/Ultra chiefly differ by resolution; there is no separate advanced Ultra effects pipeline.

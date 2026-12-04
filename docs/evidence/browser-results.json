@@ -1,0 +1,462 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/home/user/Thalassara/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/home/user/Thalassara/playwright.config.ts",
+    "rootDir": "/home/user/Thalassara/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/Thalassara/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/Thalassara/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/user/Thalassara/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/user/Thalassara/tests/browser",
+        "snapshotDir": "/home/user/Thalassara/tests/browser",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--ash-no-nudges",
+              "--disable-domain-reliability",
+              "--disable-print-preview",
+              "--disk-cache-size=33554432",
+              "--no-default-browser-check",
+              "--no-pings",
+              "--font-render-hinting=none",
+              "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process",
+              "--enable-features=SharedArrayBuffer",
+              "--ignore-gpu-blocklist",
+              "--in-process-gpu",
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+              "--allow-running-insecure-content",
+              "--disable-setuid-sandbox",
+              "--disable-site-isolation-trials",
+              "--disable-web-security",
+              "--headless='shell'",
+              "--no-sandbox",
+              "--no-zygote"
+            ]
+          },
+          "baseURL": "http://localhost:5173",
+          "viewport": {
+            "width": 960,
+            "height": 600
+          },
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "artifacts/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --host 0.0.0.0",
+      "url": "http://localhost:5173",
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "expedition.spec.ts",
+      "file": "expedition.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "desktop input, overlay isolation, focus, navigation and settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29017,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:28:58.645Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-90865fc833fe80de3516",
+          "file": "expedition.spec.ts",
+          "line": 22,
+          "column": 1
+        },
+        {
+          "title": "unique progression, tour/pearl race, frame-complete vault, treasure and reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32574,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:29:27.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-0ff6a9d2f6dd893eec7c",
+          "file": "expedition.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "cancellation settles flights and keeps earned pearl and vault rewards",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10219,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:30:00.402Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-6d4be42c1a1f6881c2e7",
+          "file": "expedition.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "responsive layouts and touch control pointer ownership",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12930,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:30:10.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-e6a4905599954d20134d",
+          "file": "expedition.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "landmark renders and actual rendering workload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19473,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "WORKLOAD {\n  render: { frame: \u001b[33m65\u001b[39m, calls: \u001b[33m32\u001b[39m, triangles: \u001b[33m187006\u001b[39m, points: \u001b[33m1521\u001b[39m, lines: \u001b[33m0\u001b[39m },\n  memory: { geometries: \u001b[33m157\u001b[39m, textures: \u001b[33m16\u001b[39m },\n  gpu: \u001b[32m'WebKit WebGL'\u001b[39m\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:30:23.577Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-9ec15284acbafc898da1",
+          "file": "expedition.spec.ts",
+          "line": 103,
+          "column": 1
+        },
+        {
+          "title": "real cave geometry admits both centerline routes and closed vault blocks swimming",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10291,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CAVE_SWEEPS { grotto: \u001b[33m0\u001b[39m, closed: \u001b[33m9.81480709774089\u001b[39m, open: \u001b[33m1.5888218580782548e-14\u001b[39m }\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:30:43.064Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-4337c51c5978ea23e4dd",
+          "file": "expedition.spec.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "aimed keyboard discovery, drag suppression, corrupted save recovery and confirmed restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22532,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:30:53.379Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-d1c89baef9a3adc5df91",
+          "file": "expedition.spec.ts",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "every relic has a collision-reachable inspection ray and every seal faces navigable water",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12168,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "REACHABLE_DISCOVERIES [\n  { id: \u001b[32m'tablet'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'astrolabe'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'chalice'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'crown'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'mask'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'amphora'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'orb'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'pearl'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'wave'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m3.730349362740526e-14\u001b[39m },\n  { id: \u001b[32m'eye'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m3.552713678800501e-14\u001b[39m },\n  { id: \u001b[32m'spiral'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m4.263256414560601e-14\u001b[39m },\n  { id: \u001b[32m'sun'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m2.8000000000001126\u001b[39m },\n  { id: \u001b[32m'trident'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m1.8130057415561995\u001b[39m }\n]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:31:15.931Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-0381723d1138d8a14083",
+          "file": "expedition.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "production single-file build loads, descends and exposes no debug world",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13485,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T16:31:28.116Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-5d6bd176100dba7d81ea",
+          "file": "expedition.spec.ts",
+          "line": 169,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-04T16:28:58.120Z",
+    "duration": 183026.294,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
