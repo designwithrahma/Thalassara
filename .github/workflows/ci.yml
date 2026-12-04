@@ -1,0 +1,26 @@
+name: Expedition checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Browser regression
+        run: |
+          npm run preview -- --host 0.0.0.0 --port 5174 &
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expedition-evidence
+          path: |
+            artifacts/*.png
+            artifacts/browser-results.json
+            dist/index.html

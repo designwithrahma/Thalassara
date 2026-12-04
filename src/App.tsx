@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Settings from "./components/Settings";
 import MobileControls from "./components/MobileControls";
-import { clearSave, defaults, loadSave, type Settings as Preferences } from "./scene/save";
+import { defaults, loadSave, type Settings as Preferences } from "./scene/save";
 import Hud from "./components/Hud";
 import Intro from "./components/Intro";
 import Journal from "./components/Journal";
@@ -14,14 +14,17 @@ function whisperFor(p: Progress | null): string {
   if (!p) return WHISPERS[0];
   const relics = p.relics.length;
   const seals = p.symbols.length;
-  if (p.treasure) return "You have uncovered the heart of Thalassara. The sea still holds more secrets…";
+  if (p.treasure)
+    return "You have uncovered the heart of Thalassara. The sea still holds more secrets…";
   if (p.vaultOpen) return "The vault is open. Touch the chest.";
-  if (seals === p.symbolTotal) return "All seals are lit. Stone is moving in the north-west…";
+  if (seals === p.symbolTotal)
+    return "All seals are lit. Stone is moving in the north-west…";
   if (p.corals === 0 && relics === 0 && seals === 0) return WHISPERS[0];
   if (p.corals === 0) return WHISPERS[1];
   if (relics === 0) return WHISPERS[2];
   if (seals === 0) return WHISPERS[3];
-  if (p.corals >= p.coralGoal && !p.relics.includes("pearl")) return "The reef is awake. Something glows in the giant clam of the south-west reef.";
+  if (p.corals >= p.coralGoal && !p.relics.includes("pearl"))
+    return "The reef is awake. Something glows in the giant clam of the south-west reef.";
   if (seals >= 3) return WHISPERS[4];
   return `${p.symbolTotal - seals} seals remain hidden. Drift close to old stone and watch for a shimmer.`;
 }
@@ -44,9 +47,16 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [journal, setJournal] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settings,setSettings] = useState<Preferences>(()=>loadSave()?.settings ?? defaults());
-  const [telemetry,setTelemetry] = useState({location:"Central Plaza",depth:60,heading:0,fps:0});
-  const [flight,setFlight] = useState(false);
+  const [settings, setSettings] = useState<Preferences>(
+    () => loadSave()?.settings ?? defaults(),
+  );
+  const [telemetry, setTelemetry] = useState({
+    location: "Central Plaza",
+    depth: 60,
+    heading: 0,
+    fps: 0,
+  });
+  const [flight, setFlight] = useState(false);
   const initialSave = useRef(!!loadSave());
   const timers = useRef<Set<number>>(new Set());
 
@@ -63,19 +73,25 @@ export default function App() {
           if (cancelled) return;
           const id = ++toastId.current;
           setToasts((list) => [...list.slice(-2), { ...t, id }]);
-          const timer=window.setTimeout(() => { timers.current.delete(timer); if(!cancelled)setToasts((list) => list.filter((x) => x.id !== id)); }, 5600);
+          const timer = window.setTimeout(() => {
+            timers.current.delete(timer);
+            if (!cancelled)
+              setToasts((list) => list.filter((x) => x.id !== id));
+          }, 5600);
           timers.current.add(timer);
         },
         onHover: (l) => !cancelled && setHover(l),
         onLoad: (pct, msg) => !cancelled && setLoad({ pct, msg }),
         onTour: (c) => !cancelled && setCaption(c),
-        onTelemetry: d => !cancelled && setTelemetry(d),
-        onFlight: active => !cancelled && setFlight(active),
-        onError: message => !cancelled && setError(message),
+        onTelemetry: (d) => !cancelled && setTelemetry(d),
+        onFlight: (active) => !cancelled && setFlight(active),
+        onError: (message) => !cancelled && setError(message),
       });
     } catch (e) {
       console.error(e);
-      setError("This experience needs WebGL, which your browser or device couldn't start.");
+      setError(
+        "This experience needs WebGL, which your browser or device couldn't start.",
+      );
       return;
     }
     world.current = w;
@@ -84,11 +100,14 @@ export default function App() {
       .catch((e: Error) => {
         if (cancelled || e?.message === "disposed") return;
         console.error(e);
-        setError("Something went wrong while building the scene. Please reload.");
+        setError(
+          "Something went wrong while building the scene. Please reload.",
+        );
       });
     return () => {
       cancelled = true;
-      timers.current.forEach(t=>clearTimeout(t)); timers.current.clear();
+      timers.current.forEach((t) => clearTimeout(t));
+      timers.current.clear();
       w.dispose();
       world.current = null;
     };
@@ -97,17 +116,28 @@ export default function App() {
   const start = useCallback(() => {
     setStarted(true);
     void world.current?.start();
-    const timer=window.setTimeout(() => {setIntroGone(true);timers.current.delete(timer);}, 1600); timers.current.add(timer);
+    const timer = window.setTimeout(() => {
+      setIntroGone(true);
+      timers.current.delete(timer);
+    }, 1600);
+    timers.current.add(timer);
   }, []);
 
-  useEffect(()=>{world.current?.setOverlay(journal || settingsOpen);},[journal,settingsOpen]);
-  useEffect(()=>{setMuted(settings.muted);},[settings.muted]);
-  const changeSettings=(next:Preferences)=>{setSettings(next);world.current?.applySettings(next);};
+  useEffect(() => {
+    world.current?.setOverlay(journal || settingsOpen);
+  }, [journal, settingsOpen]);
+  useEffect(() => {
+    setMuted(settings.muted);
+  }, [settings.muted]);
+  const changeSettings = (next: Preferences) => {
+    setSettings(next);
+    world.current?.applySettings(next);
+  };
 
   const toggleSound = useCallback(() => {
     setMuted((m) => {
       world.current?.setMuted(!m);
-      setSettings(s=>({...s,muted:!m}));
+      setSettings((s) => ({ ...s, muted: !m }));
       return !m;
     });
   }, []);
@@ -120,8 +150,9 @@ export default function App() {
       if (k === "j" && !settingsOpen) setJournal((j) => !j);
       else if (k === "m") toggleSound();
       else if (k === "escape") {
-        if(journal) setJournal(false); else if(settingsOpen)setSettingsOpen(false);
-        else if(!reveal && !flight && !caption)setSettingsOpen(true);
+        if (journal) setJournal(false);
+        else if (settingsOpen) setSettingsOpen(false);
+        else if (!reveal && !flight && !caption) setSettingsOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -139,7 +170,7 @@ export default function App() {
         <>
           <Hud
             telemetry={telemetry}
-            onSettings={()=>setSettingsOpen(true)}
+            onSettings={() => setSettingsOpen(true)}
             progress={progress}
             muted={muted}
             touring={touring}
@@ -155,9 +186,33 @@ export default function App() {
             onHome={() => world.current?.resetView()}
           />
           <Toasts items={toasts} />
-          {!journal && !settingsOpen && !reveal && <MobileControls onSwim={(x,y,v)=>world.current?.swim(x,y,v)} onInteract={()=>world.current?.interact()}/> }
-          {(flight || touring) && !journal && !settingsOpen && <button className="skip-button" onClick={()=>world.current?.skipSequence()}>Skip sequence</button>}
-          {settingsOpen && <Settings settings={settings} onChange={changeSettings} onClose={()=>setSettingsOpen(false)} onRestart={()=>{clearSave();location.reload();}} onHome={()=>{setSettingsOpen(false);world.current?.setOverlay(false);world.current?.resetView();}}/>}
+          {!journal && !settingsOpen && !reveal && (
+            <MobileControls
+              onSwim={(x, y, v) => world.current?.swim(x, y, v)}
+              onInteract={() => world.current?.interact()}
+            />
+          )}
+          {(flight || touring) && !journal && !settingsOpen && (
+            <button
+              className="skip-button"
+              onClick={() => world.current?.skipSequence()}
+            >
+              Skip sequence
+            </button>
+          )}
+          {settingsOpen && (
+            <Settings
+              settings={settings}
+              onChange={changeSettings}
+              onClose={() => setSettingsOpen(false)}
+              onRestart={() => world.current?.restartExpedition()}
+              onHome={() => {
+                setSettingsOpen(false);
+                world.current?.setOverlay(false);
+                world.current?.resetView();
+              }}
+            />
+          )}
           {reveal && (
             <RevealCard
               data={reveal}
@@ -185,8 +240,28 @@ export default function App() {
         </>
       )}
 
-      {error && introGone && <div className="modal-backdrop"><div className="settings-panel" role="alert"><h2>Return to the surface</h2><p>{error}</p><button onClick={()=>location.reload()}>Reload saved expedition</button></div></div>}
-      {!introGone && <Intro hasSave={initialSave.current} pct={load.pct} message={load.msg} ready={ready} leaving={started} onStart={start} error={error} />}
+      {error && introGone && (
+        <div className="modal-backdrop">
+          <div className="settings-panel" role="alert">
+            <h2>Return to the surface</h2>
+            <p>{error}</p>
+            <button onClick={() => location.reload()}>
+              Reload saved expedition
+            </button>
+          </div>
+        </div>
+      )}
+      {!introGone && (
+        <Intro
+          hasSave={initialSave.current}
+          pct={load.pct}
+          message={load.msg}
+          ready={ready}
+          leaving={started}
+          onStart={start}
+          error={error}
+        />
+      )}
     </div>
   );
 }
