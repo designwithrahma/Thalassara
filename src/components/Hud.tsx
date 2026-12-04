@@ -3,6 +3,8 @@ import type { Progress } from "../scene/World";
 import { IconBook, IconHome, IconKey, IconReef, IconRelic, IconSound, IconTour } from "./Icons";
 
 interface Props {
+  telemetry: {location:string;depth:number;heading:number;fps:number};
+  onSettings:()=>void;
   progress: Progress | null;
   muted: boolean;
   touring: boolean;
@@ -53,14 +55,14 @@ export default function Hud(p: Props) {
   const hints: [string, string][] = coarse
     ? [
         ["Drag", "look around"],
-        ["Pinch", "zoom"],
-        ["2 fingers", "pan"],
+        ["Joystick", "swim"],
+        ["↑ / ↓", "depth"],
         ["Tap", "glowing things"],
       ]
     : [
         ["Drag", "look"],
-        ["Scroll", "zoom"],
-        ["Right-drag", "pan"],
+        ["E / Q", "depth"],
+        ["F", "interact"],
         ["WASD", "swim"],
         ["Click", "glowing things"],
       ];
@@ -74,6 +76,8 @@ export default function Hud(p: Props) {
       <div className={`absolute inset-x-0 top-0 bg-black transition-all duration-1000 ${p.touring ? "h-[9vh]" : "h-0"}`} />
       <div className={`absolute inset-x-0 bottom-0 bg-black transition-all duration-1000 ${p.touring ? "h-[9vh]" : "h-0"}`} />
 
+      <div className="navigation-readout"><span>{p.telemetry.location}</span><div><span>{p.telemetry.depth} m</span><span aria-label="Compass bearing">{["N","NE","E","SE","S","SW","W","NW"][Math.round(p.telemetry.heading/45)%8]} {p.telemetry.heading}°</span></div></div>
+      <div className="aim-point" aria-hidden="true"/>
       {/* top-left: title + progress */}
       <div className="safe-t safe-l absolute left-0 top-0">
         <div className="glass pointer-events-auto rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
@@ -87,14 +91,15 @@ export default function Hud(p: Props) {
       </div>
 
       {/* top-right: controls */}
-      <div className="safe-t safe-r absolute right-0 top-0 flex gap-2">
+      <div className="hud-actions safe-t safe-r absolute right-0 top-0 flex gap-2">
+        <RoundBtn label="Pause and settings" onClick={p.onSettings}><span aria-hidden="true">Ⅱ</span></RoundBtn>
         <RoundBtn label={p.muted ? "Unmute" : "Mute"} onClick={p.onSound}>
           <IconSound on={!p.muted} />
         </RoundBtn>
         <RoundBtn label="Explorer's journal" onClick={p.onJournal}>
           <IconBook />
         </RoundBtn>
-        <RoundBtn label={p.touring ? "Tour running" : "Cinematic tour"} onClick={p.onTour} active={p.touring}>
+        <RoundBtn label={p.touring ? "Stop cinematic tour" : "Cinematic tour"} onClick={p.onTour} active={p.touring}>
           <IconTour />
         </RoundBtn>
         <RoundBtn label="Reset view" onClick={p.onHome}>

@@ -1,3 +1,4 @@
+import { useDialog } from "./useDialog";
 import { RELICS, SYMBOLS } from "../scene/content";
 import type { Progress } from "../scene/World";
 import { Glyph, IconClose } from "./Icons";
@@ -30,6 +31,7 @@ function Section({ title, right, children }: { title: string; right?: React.Reac
 }
 
 export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Props) {
+  const dialog=useDialog(onClose);
   const reefDone = p.corals >= p.coralGoal;
   const secrets = p.relics.length + p.symbols.length + (p.vaultOpen ? 1 : 0) + (p.treasure ? 1 : 0) + (reefDone ? 1 : 0);
   const total = p.relicTotal + p.symbolTotal + 3;
@@ -37,13 +39,13 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
 
   return (
     <div className="anim-fade-in absolute inset-0 z-40 flex items-center justify-center bg-[#021018]/60 p-3 backdrop-blur-[3px] sm:p-6" onClick={onClose}>
-      <div className="glass thin-scroll relative flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label="Explorer’s journal" tabIndex={-1} className="journal-panel glass thin-scroll relative flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 pb-4 pt-5 sm:px-7">
           <div className="min-w-0">
             <div className="text-[10px] font-semibold uppercase tracking-[0.35em] text-cyan-200/60">Explorer's Journal</div>
             <h2 className="font-display mt-1 text-2xl font-semibold tracking-wide text-white">Secrets of Thalassara</h2>
             <div className="mt-3 flex items-center gap-3">
-              <div className="w-48 sm:w-64">
+              <div className="w-32 sm:w-64">
                 <Bar value={secrets} total={total} tone="bg-gradient-to-r from-cyan-300 to-amber-200" />
               </div>
               <span className="text-xs font-semibold tabular-nums text-cyan-50">{pct}%</span>
@@ -99,6 +101,9 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
             })}
           </Section>
 
+          <Section title="Places recorded" right={`${p.locations.length} visited`}>
+            <p className="text-sm leading-relaxed text-cyan-100/70">{p.locations.length ? p.locations.join(" · ") : "Your expedition record begins when you enter the water."}</p>
+          </Section>
           <Section title="The living reef" right={`${p.corals} corals awakened`}>
             <div className="rounded-2xl border border-fuchsia-300/20 bg-fuchsia-300/[0.04] px-4 py-3">
               <Bar value={Math.min(p.corals, p.coralGoal)} total={p.coralGoal} tone="bg-gradient-to-r from-fuchsia-400 to-cyan-300" />

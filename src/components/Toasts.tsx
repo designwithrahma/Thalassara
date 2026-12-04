@@ -14,7 +14,7 @@ const TONE: Record<ToastData["kind"], string> = {
 
 export default function Toasts({ items }: { items: ToastItem[] }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[4.4rem] z-30 flex flex-col items-center gap-2 px-4 sm:top-5">
+    <div aria-live="polite" aria-atomic="false" className="pointer-events-none absolute inset-x-0 top-[4.4rem] z-30 flex flex-col items-center gap-2 px-4 sm:top-5">
       {items.map((t) => (
         <div key={t.id} className={`glass anim-toast max-w-sm rounded-2xl border px-4 py-2.5 text-center ${TONE[t.kind]}`}>
           <div className="font-display text-[13px] font-semibold tracking-wide">{t.title}</div>

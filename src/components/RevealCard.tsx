@@ -1,3 +1,4 @@
+import { useDialog } from "./useDialog";
 import type { RevealData } from "../scene/World";
 import { Glyph } from "./Icons";
 
@@ -9,12 +10,14 @@ const ACCENT: Record<RevealData["kind"], { ring: string; text: string; glow: str
 };
 
 export default function RevealCard({ data, onClose, onJournal }: { data: RevealData; onClose: () => void; onJournal: () => void }) {
+  const dialog=useDialog(onClose);
   const a = ACCENT[data.kind];
   return (
     <div className="safe-b pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-3 sm:px-6">
       <div
+        ref={dialog} role="dialog" aria-modal="true" aria-label={data.title} tabIndex={-1}
         key={data.id}
-        className={`glass anim-fade-up pointer-events-auto relative mb-1 w-full max-w-xl overflow-hidden rounded-3xl border ${a.ring} p-5 sm:mb-3 sm:p-6 [@media(max-height:520px)]:p-3 [@media(max-height:520px)]:sm:p-3`}
+        className={`reveal-panel glass anim-fade-up pointer-events-auto relative mb-1 w-full max-w-xl overflow-hidden rounded-3xl border ${a.ring} p-5 sm:mb-3 sm:p-6 [@media(max-height:520px)]:p-3 [@media(max-height:520px)]:sm:p-3`}
         style={{ boxShadow: `0 20px 70px rgba(0,8,16,0.6), 0 0 80px ${a.glow}` }}
       >
         <div className="pointer-events-none absolute -top-16 left-1/2 h-32 w-72 -translate-x-1/2 rounded-full blur-3xl" style={{ background: a.glow }} />
