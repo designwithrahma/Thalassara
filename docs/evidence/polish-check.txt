@@ -1,0 +1,47 @@
+
+> thalassara@2.0.0 check
+> npm run typecheck && npm run lint && npm test && npm run build
+
+
+> thalassara@2.0.0 typecheck
+> tsc --noEmit
+
+
+> thalassara@2.0.0 lint
+> eslint src tests
+
+
+> thalassara@2.0.0 test
+> vitest run tests/unit
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/Thalassara[39m
+
+ [32m✓[39m tests/unit/cameraRoutes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m tests/unit/navigation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/save.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/consoleAudit.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 02:59:35
+[2m   Duration [22m 713ms[2m (import 44%, tests 41%, transform 10%, worker 4%)[22m
+
+[2m    Isolate [22m [33m4 workers spawned[39m[2m · ~84ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~252ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+> thalassara@2.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-DPEIsN-o.js
+[plugin vite:singlefile] Inlining: style-RInuau2S.css
+computing gzip size...
+dist/index.html  1,079.84 kB │ gzip: 301.15 kB
+✓ built in 2.65s

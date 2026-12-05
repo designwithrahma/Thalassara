@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { Navigation } from "./navigation";
+import { CameraRoutes } from "./cameraRoutes";
+import { clearSave, defaults, loadSave, writeSave, type SaveData, type Settings } from "./save";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildAvenue, buildChurch, buildMosque, buildTemple } from "./architecture";
 import { AudioEngine } from "./audio";
@@ -30,6 +33,7 @@ export interface Progress {
   vaultOpen: boolean;
   treasure: boolean;
   pearlUnlocked: boolean;
+  locations: string[];
 }
 
 export interface RevealData {
@@ -55,6 +59,9 @@ export interface WorldEvents {
   onLoad(pct: number, msg: string): void;
   onTour(caption: string | null): void;
   onFlight?(active: boolean): void;
+  onSequence?(active: boolean): void;
+  onTelemetry?(data: { location: string; depth: number; heading: number; fps: number }): void;
+  onError?(message: string): void;
 }
 
 /* --------------------------------- helpers -------------------------------- */
@@ -109,7 +116,10 @@ interface Flight {
   dur: number;
   arc: number;
   unlock: boolean;
-  done: () => void;
+  path: THREE.Vector3[];
+  distances: number[];
+  length: number;
+  done: (completed: boolean) => void;
 }
 
 /* ---------------------------------- World --------------------------------- */
@@ -166,6 +176,7 @@ export class World {
   private foundSymbols = new Set<GlyphId>();
   private vaultOpen = false;
   private chestOpen = false;
+  private chestOpening = false;
   private pearlUnlocked = false;
   private pearlStarted = false;
   private doorT = -1;
@@ -177,9 +188,26 @@ export class World {
   private flight: Flight | null = null;
   private returnPose: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
   private revealing = false;
+  private inspectedRelic: string | null = null;
   private pendingVault = false;
   private caveF = 0;
   private lastInput = 0;
+  private overlay = false;
+  private velocity = V();
+  private joystick = { x: 0, y: 0, vertical: 0 };
+  private navigation = new Navigation();
+  private routes = new CameraRoutes(this.navigation);
+  private previous = V();
+  private envTarget?: THREE.WebGLRenderTarget;
+  private waiters: { test: () => boolean; token: number; resolve: () => void }[] = [];
+  private saved: SaveData | null = loadSave();
+  settings: Settings = this.saved?.settings ?? defaults();
+  private locations = new Set<string>();
+  private telemetryT = 0;
+  private measuredFps = 0;
+  private lastSave = 0;
+  private storageWarned = false;
+  private savingEnabled = true;
   private shake = 0;
   private shakeOff = V();
   private keys = new Set<string>();
@@ -190,7 +218,7 @@ export class World {
   // input
   private raycaster = new THREE.Raycaster();
   private ndc = new THREE.Vector2();
-  private down: { x: number; y: number; t: number; id: number } | null = null;
+  private down: { x: number; y: number; lastX: number; lastY: number; dragged: boolean; t: number; id: number } | null = null;
   private pointers = new Set<number>();
   private ro?: ResizeObserver;
 
@@ -247,8 +275,12 @@ export class World {
     c.zoomSpeed = 0.85;
     c.panSpeed = 0.7;
     c.screenSpacePanning = true;
-    c.minDistance = 2.2;
+    c.minDistance = 0.05;
     c.maxDistance = 85;
+    c.enablePan = false;
+    c.enableZoom = false;
+    c.mouseButtons = { LEFT: null, MIDDLE: null, RIGHT: null };
+    c.touches = { ONE: null, TWO: null };
     c.minPolarAngle = 0.12;
     c.maxPolarAngle = Math.PI * 0.9;
     c.autoRotateSpeed = 0.35;
@@ -259,7 +291,7 @@ export class World {
       this.stopTour();
     });
 
-    if (typeof location !== "undefined" && location.search.includes("debug")) (window as unknown as { __world: World }).__world = this;
+    if (import.meta.env.DEV && typeof location !== "undefined" && location.search.includes("debug")) (window as unknown as { __world: World }).__world = this;
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(container);
@@ -273,6 +305,10 @@ export class World {
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.onBlur);
+    document.addEventListener("visibilitychange", this.onVisibility);
+    el.addEventListener("webglcontextlost", this.onContextLost);
+    el.addEventListener("webglcontextrestored", this.onContextRestored);
+    el.addEventListener("contextmenu", this.onContextMenu);
   }
 
   /* ------------------------------------------------------------------ */
@@ -282,7 +318,8 @@ export class World {
     const step = async (pct: number, msg: string) => {
       if (this.disposed) throw new Error("disposed");
       this.ev.onLoad(pct, msg);
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
+      if (this.disposed) throw new Error("disposed");
     };
     const Q = this.Q;
     await step(3, "Flooding the valley…");
@@ -360,6 +397,7 @@ export class World {
         near(LAYOUT.mosque.x, LAYOUT.mosque.z, 20) ||
         near(LAYOUT.church.x, LAYOUT.church.z, 19) ||
         near(0, 0, 18) ||
+        near(0, 58, 12) ||
         near(0, -34, 9) ||
         near(LAYOUT.sentinel.x, LAYOUT.sentinel.z, 10) ||
         LAYOUT.reefs.some((r) => near(r.x, r.z, r.r + 3))
@@ -424,14 +462,33 @@ export class World {
     collect(this.caveB.group);
 
     this.scene.updateMatrixWorld(true);
+    this.occluders.forEach(m => {
+      let dynamic=false;
+      for(let node:THREE.Object3D|null=m;node;node=node.parent)if(node===this.caveA.door?.group)dynamic=true;
+      this.navigation.add(m,dynamic);
+    });
+    const anchors=[this.home.pos,...this.tourPois().map(p=>p.pos),...this.relics.map(r=>this.relicView(r).pos),...this.symbols.map(s=>this.symbolView(s).pos)];
+    for(const cave of [this.caveA,this.caveB])for(let i=0;i<=25;i++)anchors.push(cave.group.localToWorld(cave.point(i/25).setY(3)));
+    this.routes.setAnchors(anchors);
+    this.applySettings(this.settings);
     await step(94, "Warming up the shaders…");
     this.camera.position.copy(this.home.pos).add(V(0, 30, 50));
     this.controls.target.copy(this.home.target);
+    this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+      console.error("Underwater shader compilation", gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
+      this.ev.onError?.("A water shader could not compile. Reload or try another WebGL browser.");
+    };
     try {
-      await this.renderer.compileAsync(this.scene, this.camera);
-    } catch {
-      /* ignore */
+      if(this.renderer.extensions.has("KHR_parallel_shader_compile"))await this.renderer.compileAsync(this.scene,this.camera);
+      else {
+        console.info("Parallel shader compilation is unavailable; preparing shaders synchronously.");
+        this.renderer.compile(this.scene,this.camera);
+      }
     }
+    catch (error) { console.error(error); throw new Error("Shader preparation failed"); }
+    if (this.disposed) throw new Error("disposed");
+    this.restore();
+    this.applySettings(this.settings);
     this.renderer.shadowMap.needsUpdate = true;
     this.halo.commit();
     this.built = true;
@@ -465,10 +522,11 @@ export class World {
     s.add(sunDisc);
     const pm = new THREE.PMREMGenerator(this.renderer);
     const rt = pm.fromScene(s, 0.03);
+    this.envTarget = rt;
     this.scene.environment = rt.texture;
     this.scene.environmentIntensity = 0.5;
     pm.dispose();
-    g.dispose();
+    s.traverse(o => { const mesh = o as THREE.Mesh; mesh.geometry?.dispose(); if (mesh.material) (mesh.material as THREE.Material).dispose(); });
   }
 
   private setupLights() {
@@ -548,7 +606,7 @@ export class World {
         phase: i * 1.7,
         viewDist: def.id === "orb" ? 4.2 : 4.6,
       };
-      ent.hit = this.registerHit(1.5, base, () => ent.active, { kind: "relic", ent });
+      ent.hit = this.registerHit(0.85, base, () => ent.active, { kind: "relic", ent });
       this.relics.push(ent);
     });
   }
@@ -638,18 +696,29 @@ export class World {
       vaultOpen: this.vaultOpen,
       treasure: this.chestOpen,
       pearlUnlocked: this.pearlUnlocked,
+      locations: [...this.locations],
     };
   }
 
   private emitProgress() {
     this.ev.onProgress(this.getProgress());
+    if (this.built) this.persist();
   }
 
   async start() {
     if (this.started || !this.built) return;
     this.started = true;
-    this.audio.init();
+    try { this.audio.init(); this.audio.configure(this.settings); } catch (e) { console.warn("Audio unavailable", e); }
     this.lastInput = this.t;
+    if (this.saved?.pose) {
+      const position=V().fromArray(this.saved.pose.position),target=V().fromArray(this.saved.pose.target);
+      if(this.navigation.isSafe(position) && position.distanceToSquared(target)>0.01) {
+        this.camera.position.copy(position);this.controls.target.copy(target);this.camera.lookAt(target);
+        this.controls.enabled=!this.overlay; return;
+      }
+      this.ev.onToast({kind:"info",title:"Returned to safe water",text:"The saved view was obstructed. Your discoveries have been preserved."});
+      this.camera.position.copy(this.home.pos);this.controls.target.copy(this.home.target);this.camera.lookAt(this.home.target);return;
+    }
     this.camera.position.set(0, 52, 118);
     this.controls.target.set(0, 8, -14);
     await this.fly(this.home.pos, this.home.target, 7.5, 6, true);
@@ -657,19 +726,24 @@ export class World {
   }
 
   setMuted(m: boolean) {
+    this.settings.muted = m;
     this.audio.setMuted(m);
+    this.persist();
   }
 
-  resetView() {
-    if (this.locked) return;
-    this.stopTour();
+  async resetView() {
+    this.skipSequence();
     this.dismissReveal(true);
     this.audio.click();
-    void this.fly(this.home.pos, this.home.target, 3.4, 6, true);
+    if(!await this.fly(this.home.pos,this.home.target,3.4,6,true) && !this.disposed) {
+      this.camera.position.copy(this.home.pos);this.controls.target.copy(this.home.target);this.camera.lookAt(this.home.target);
+      this.controls.enabled=!this.overlay;this.persist();
+    }
   }
 
   async startTour() {
-    if (this.locked || !this.started) return;
+    if (this.touring) { this.stopTour(); return; }
+    if (this.locked || this.overlay || this.revealing || !this.started) return;
     this.stopTour();
     this.dismissReveal(true);
     const token = ++this.seq;
@@ -679,7 +753,7 @@ export class World {
     for (const p of pois) {
       if (token !== this.seq) return;
       this.ev.onTour(p.caption);
-      await this.fly(p.pos, p.target, 5.0, 5, false);
+      if (!await this.fly(p.pos, p.target, 5.0, 5, false)) { this.stopTour(); return; }
       if (token !== this.seq) return;
       await this.wait(2.6, token);
     }
@@ -688,7 +762,7 @@ export class World {
     await this.fly(this.home.pos, this.home.target, 5, 6, false);
     if (token !== this.seq) return;
     this.touring = false;
-    this.controls.enabled = !this.locked;
+    this.controls.enabled = !this.locked && !this.overlay && !this.revealing;
   }
 
   private tourPois() {
@@ -730,14 +804,17 @@ export class World {
     if (this.flight) {
       const f = this.flight;
       this.flight = null;
-      f.done();
+      f.done(false);
+      this.ev.onFlight?.(false);
     }
-    this.controls.enabled = !this.locked;
+    this.controls.enabled = !this.locked && !this.overlay && !this.revealing;
   }
 
   dismissReveal(silent = false) {
     if (!this.revealing) return;
     this.revealing = false;
+    this.inspectedRelic=null;
+    this.cancelFlight();
     this.ev.onReveal(null);
     const rp = this.returnPose;
     this.returnPose = null;
@@ -746,12 +823,13 @@ export class World {
       void this.unlockVault();
       return;
     }
+    this.controls.enabled = !this.overlay && !this.locked && !this.flight;
     if (rp && !silent && !this.locked) void this.fly(rp.pos, rp.target, 2.2, 2, true);
   }
 
   flyToRelic(id: string) {
     const r = this.relics.find((x) => x.def.id === id);
-    if (r && (r.found || r.active)) this.focusRelic(r, false);
+    if (r && r.found) this.focusRelic(r, false);
   }
 
   flyToSymbol(id: string) {
@@ -762,39 +840,47 @@ export class World {
   /* ------------------------------------------------------------------ */
   /*  CAMERA DIRECTOR                                                    */
   /* ------------------------------------------------------------------ */
-  fly(to: THREE.Vector3, toT: THREE.Vector3, dur = 2.4, arc = 0, unlock = true): Promise<void> {
-    return new Promise((resolve) => {
-      if (this.flight) {
-        const f = this.flight;
-        this.flight = null;
-        f.done();
-      }
-      const c = this.controls;
-      c.enableDamping = false;
-      c.update();
-      c.enableDamping = true;
-      c.enabled = false;
-      const dest = to.clone();
-      dest.y = Math.max(dest.y, floorAt(dest.x, dest.z) + 1.0);
-      this.flight = { from: this.camera.position.clone(), fromT: c.target.clone(), to: dest, toT: toT.clone(), t: 0, dur, arc, unlock, done: resolve };
+  private cancelFlight() {
+    if (!this.flight) return;
+    const old=this.flight;this.flight=null;old.done(false);this.ev.onFlight?.(false);
+  }
+  fly(to: THREE.Vector3, toT: THREE.Vector3, dur = 2.4, arc = 0, unlock = true): Promise<boolean> {
+    if (this.disposed) return Promise.resolve(false);
+    this.cancelFlight(); this.clearInput();
+    const dest=to.clone();dest.y=Math.max(dest.y,floorAt(dest.x,dest.z)+1);
+    let path=this.routes.plan(this.camera.position,dest);
+    if(!path) {
+      console.warn("No collision-free camera path",this.camera.position.toArray(),dest.toArray());
+      this.ev.onToast({kind:"info",title:"Camera path obstructed",text:"Your current view is safe. Continue exploring or return to safe water."});
+      this.controls.enabled=!this.overlay && !this.locked && !this.revealing;
+      return Promise.resolve(false);
+    }
+    if(path.length===2 && arc>0 && !this.settings.reducedMotion) {
+      const arced:THREE.Vector3[]=[];
+      for(let i=0;i<=20;i++) {const p=V().lerpVectors(path[0],path[1],i/20);p.y+=Math.sin(i/20*Math.PI)*arc;arced.push(p);}
+      if(arced.slice(1).every((p,i)=>this.navigation.segmentClear(arced[i],p)))path=arced;
+    }
+    const distances=[0];
+    for(let i=1;i<path.length;i++)distances.push(distances[i-1]+path[i].distanceTo(path[i-1]));
+    const c=this.controls;c.enabled=false;
+    return new Promise(resolve=>{
+      this.flight={from:this.camera.position.clone(),fromT:c.target.clone(),to:path![path!.length-1].clone(),toT:toT.clone(),t:0,dur:this.settings.reducedMotion ? .01 : dur,arc:0,unlock,path:path!,distances,length:distances[distances.length-1],done:resolve};
       this.ev.onFlight?.(true);
-      if (this.started) this.audio.whoosh(clamp(dur / 3, 0.5, 1.3));
+      if(this.started)this.audio.whoosh(clamp(dur/3,.5,1.3));
     });
   }
+  private async travel(to:THREE.Vector3,target:THREE.Vector3,duration:number,arc:number) {
+    const completed=await this.fly(to,target,duration,arc,false);
+    if(!completed && !this.disposed && this.locked)throw new Error("Camera route interrupted");
+  }
 
-  private wait(sec: number, token: number): Promise<void> {
-    return new Promise((res) => {
-      const id = window.setTimeout(res, sec * 1000);
-      // allow cancellation to resolve quickly
-      const check = window.setInterval(() => {
-        if (token !== this.seq) {
-          window.clearTimeout(id);
-          window.clearInterval(check);
-          res();
-        }
-      }, 120);
-      window.setTimeout(() => window.clearInterval(check), sec * 1000 + 200);
-    });
+  private until(test: () => boolean, token: number): Promise<void> {
+    if (this.disposed || token !== this.seq || test()) return Promise.resolve();
+    return new Promise(resolve => this.waiters.push({test, token, resolve}));
+  }
+  private wait(sec: number, token: number) {
+    const end = this.t + (this.settings.reducedMotion ? 0 : sec);
+    return this.until(() => this.t >= end, token);
   }
 
   private stepFlight(dt: number) {
@@ -803,15 +889,18 @@ export class World {
     const t = clamp(f.t, 0, 1);
     const k = easeInOut(t);
     const kt = easeInOut(clamp(t * 1.1, 0, 1));
-    this.camera.position.lerpVectors(f.from, f.to, k);
-    this.camera.position.y += Math.sin(k * Math.PI) * f.arc;
+    const distance=k*f.length;
+    let segment=1;while(segment<f.distances.length-1 && f.distances[segment]<distance)segment++;
+    const span=f.distances[segment]-f.distances[segment-1];
+    this.camera.position.lerpVectors(f.path[segment-1],f.path[segment],span>0?(distance-f.distances[segment-1])/span:1);
     this.controls.target.lerpVectors(f.fromT, f.toT, kt);
     this.camera.lookAt(this.controls.target);
     if (f.t >= 1) {
       this.flight = null;
-      if (f.unlock && !this.locked && !this.touring) this.controls.enabled = true;
+      if (f.unlock && !this.locked && !this.touring) this.controls.enabled = !this.overlay && !this.revealing;
       this.ev.onFlight?.(false);
-      f.done();
+      f.done(true);
+      this.persist();
     }
   }
 
@@ -825,7 +914,7 @@ export class World {
 
   private pick(checkOcclusion = true): Pick | null {
     this.raycaster.setFromCamera(this.ndc, this.camera);
-    this.raycaster.far = Infinity;
+    this.raycaster.far = 18;
     let best: Pick | null = null;
     const hits = this.raycaster.intersectObjects(this.hitMeshes, false);
     for (const h of hits) {
@@ -845,7 +934,7 @@ export class World {
       const hh = this.raycaster.intersectObject(j.hit, false)[0];
       if (hh && (!best || hh.distance < best.dist)) best = { kind: "jelly", jelly: j, dist: hh.distance, point: hh.point, r: j.size };
     }
-    if (!best) return null;
+    if (!best || best.dist > 18) return null;
     if (checkOcclusion && best.kind !== "jelly") {
       this.raycaster.far = Math.max(0.1, best.dist - best.r * 0.8);
       const occ = this.raycaster.intersectObjects(this.occluders, false);
@@ -873,10 +962,12 @@ export class World {
   }
 
   private onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || this.overlay || this.revealing) return;
     this.pointers.add(e.pointerId);
+    if (e.isTrusted) this.renderer.domElement.setPointerCapture?.(e.pointerId);
     this.lastInput = this.t;
     if (this.touring) this.stopTour();
-    if (this.pointers.size === 1) this.down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+    if (this.pointers.size === 1) this.down = { x: e.clientX, y: e.clientY, lastX:e.clientX, lastY:e.clientY, dragged:false, t: performance.now(), id: e.pointerId };
     else this.down = null;
   };
 
@@ -889,15 +980,28 @@ export class World {
     this.pointers.delete(e.pointerId);
     const d = this.down;
     this.down = null;
-    if (!d || d.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 450) return;
+    if (e.button !== 0 || this.overlay || this.revealing || !d || d.id !== e.pointerId) return;
+    if (d.dragged || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 450) return;
     if (!this.started || this.locked || this.flight) return;
     this.setNdc(e);
     this.handleClick();
   };
 
   private onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.buttons !== 0 || this.locked || this.flight || !this.started) return;
+    if (this.down && this.pointers.size === 1 && this.started && !this.locked && !this.overlay && !this.revealing && !this.flight) {
+      const deltaX = e.clientX - this.down.lastX, deltaY = e.clientY - this.down.lastY;
+      this.down.lastX=e.clientX; this.down.lastY=e.clientY;
+      if (Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)>8) this.down.dragged = true;
+      const direction = this.camera.getWorldDirection(V());
+      const spherical = new THREE.Spherical().setFromVector3(direction);
+      spherical.theta -= deltaX * 0.003 * this.settings.sensitivity;
+      spherical.phi = clamp(spherical.phi + deltaY * 0.003 * this.settings.sensitivity,0.08,Math.PI-0.08);
+      direction.setFromSpherical(spherical);
+      this.controls.target.copy(this.camera.position).add(direction.multiplyScalar(4));
+      this.camera.lookAt(this.controls.target);
+      return;
+    }
+    if (this.overlay || this.revealing || e.pointerType !== "mouse" || e.buttons !== 0 || this.locked || this.flight || !this.started) return;
     const now = performance.now();
     if (now - this.lastHover < 90) return;
     this.lastHover = now;
@@ -934,13 +1038,16 @@ export class World {
 
   private onKey = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
+    if (this.overlay || (e.target instanceof HTMLElement && (e.target.closest("input,select,textarea,[contenteditable=true]") || e.target.closest("button") && [" ","enter","arrowup","arrowdown","arrowleft","arrowright"].includes(k))) || e.repeat && k === "f") return;
+    if (k === "f") { this.interact(); return; }
     if (k === "escape") {
-      this.stopTour();
+      this.skipSequence();
       this.dismissReveal();
       return;
     }
     if (["w", "a", "s", "d", "q", "e", "shift", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
       if (k === " " || k.startsWith("arrow")) e.preventDefault();
+      if (!this.started || this.revealing || this.locked) return;
       this.keys.add(k);
       this.lastInput = this.t;
       this.stopTour();
@@ -949,7 +1056,12 @@ export class World {
   private onKeyUp = (e: KeyboardEvent) => {
     this.keys.delete(e.key.toLowerCase());
   };
-  private onBlur = () => this.keys.clear();
+  private clearInput() {
+    this.keys.clear(); this.pointers.clear(); this.down=null;
+    this.velocity.set(0,0,0); this.joystick={x:0,y:0,vertical:0};
+    this.onLeave();
+  }
+  private onBlur = () => this.clearInput();
 
   private handleClick() {
     const p = this.pick(true);
@@ -1020,7 +1132,7 @@ export class World {
       else if (n === 24) this.ev.onToast({ kind: "reef", title: "A river of light", text: "Mantas glide in from the deep to watch." });
       if (n >= CORAL_GOAL && !this.pearlStarted) {
         this.pearlStarted = true;
-        window.setTimeout(() => void this.awakenReef(), 1100);
+        void this.awakenReef();
       }
       this.emitProgress();
     }
@@ -1044,6 +1156,10 @@ export class World {
     let dir: THREE.Vector3;
     if (camDir.length() < 16 && camDir.length() > 0.5) dir = camDir.normalize();
     else dir = V(-p.x, 0, -p.z).normalize();
+    if (ent.def.id === "orb") {
+      const near = this.caveB.group.localToWorld(this.caveB.point(0.74));
+      return {pos:near.setY(3),target:p};
+    }
     const pos = p.clone().addScaledVector(dir, ent.viewDist);
     pos.y += 1.3;
     return { pos, target: p.clone().add(V(0, 0.05 - this.frameShift(ent.viewDist), 0)) };
@@ -1060,11 +1176,14 @@ export class World {
   }
 
   private focusRelic(ent: RelicEnt, discover: boolean) {
-    if (this.locked) return;
+    if (this.locked || this.overlay || this.revealing) return;
+    this.clearInput();
     this.stopTour();
     this.saveReturn();
     const v = this.relicView(ent);
     const dist = this.camera.position.distanceTo(v.pos);
+    this.inspectedRelic=ent.def.id;
+    if(ent.def.id==="tablet")ent.model.group.rotation.y=Math.atan2(v.pos.x-ent.base.x,v.pos.z-ent.base.z);
     void this.fly(v.pos, v.target, clamp(dist / 14, 1.4, 3.2), clamp(dist * 0.12, 0, 7), true);
     ent.excite = 1;
     this.audio.relic();
@@ -1079,23 +1198,27 @@ export class World {
       ent.found = true;
       this.ev.onToast({ kind: "relic", title: `Relic found: ${ent.def.name}`, text: `${this.relics.filter((r) => r.found).length} of ${RELICS.length} relics` });
       this.emitProgress();
-    } else if (!ent.found) {
-      ent.found = true;
-      this.emitProgress();
     }
     this.revealing = true;
     this.ev.onReveal({ kind: ent.def.id === "pearl" ? "pearl" : "relic", id: ent.def.id, title: ent.def.name, subtitle: `Relic · ${ent.def.place}`, text: ent.def.lore });
   }
 
   /* ----------------------------------- symbols --------------------------------- */
+  private symbolView(ent:SymbolEnt) {
+    // The Sun is on the rear church wall beside enclosing boulders. Its former
+    // 4.2-unit offset landed inside that rock bank; frame it from the clear gap.
+    const distance=ent.def.id==="sun"?2:4.2;
+    const rise=ent.def.id==="sun"?1:.4;
+    return {pos:ent.pos.clone().addScaledVector(ent.normal,distance).add(V(0,rise,0)),target:ent.pos.clone().add(V(0,-this.frameShift(distance),0))};
+  }
   private focusSymbol(ent: SymbolEnt, discover: boolean) {
-    if (this.locked) return;
+    if (this.locked || this.overlay || this.revealing) return;
+    this.clearInput();
     this.stopTour();
     this.saveReturn();
-    const pos = ent.pos.clone().addScaledVector(ent.normal, 4.2);
-    pos.y += 0.4;
+    const {pos,target}=this.symbolView(ent);
     const dist = this.camera.position.distanceTo(pos);
-    void this.fly(pos, ent.pos.clone().add(V(0, -this.frameShift(4.2), 0)), clamp(dist / 12, 1.3, 2.8), clamp(dist * 0.08, 0, 4), true);
+    void this.fly(pos, target, clamp(dist / 12, 1.3, 2.8), clamp(dist * 0.08, 0, 4), true);
     const first = !ent.found;
     this.audio.symbol();
     this.effects.emit(ent.pos.x, ent.pos.y, ent.pos.z, 38, { color: ent.color, speed: 3.0, life: 2.2, size: 0.55, buoy: 0.4 });
@@ -1123,41 +1246,59 @@ export class World {
   private async unlockVault() {
     const A = this.caveA;
     if (!A.door || !A.treasure || this.vaultOpen) return;
+    this.stopTour();
     const token = ++this.seq;
-    this.locked = true;
-    this.touring = false;
-    this.controls.enabled = false;
-    const L = (v: THREE.Vector3) => A.group.localToWorld(v.clone());
-    this.ev.onToast({ kind: "vault", title: "All five seals are lit", text: "Something vast stirs in the north-western cave…" });
-    const far = this.camera.position.distanceTo(L(A.point(0))) > 28;
-    if (far) await this.fly(L(V(5, 5.5, 24)), L(V(0, 3, -4)), 3.8, 7, false);
-    if (token !== this.seq) return;
-    await this.fly(L(A.point(0.2).add(V(0, 0.6, 0))), L(A.point(0.46)), far ? 3.4 : 2.6, 0, false);
-    if (token !== this.seq) return;
-    const door = A.door;
-    await this.fly(L(A.point(0.5).setY(3.4)), L(A.point(door.t).setY(3.4)), 2.4, 0, false);
-    if (token !== this.seq) return;
-    // the door grinds open
-    this.audio.unlock();
-    door.tex.redraw(this.foundSymbols);
-    this.doorT = 0;
-    A.treasure!.group.visible = true;
-    await this.wait(7.4, token);
-    if (token !== this.seq) return;
-    const chestW = L(A.treasure!.chest);
-    await this.fly(L(A.point(0.74).setY(4.2)), chestW.clone().add(V(0, -1.3, 0)), 3.6, 0, false);
-    if (token !== this.seq) return;
-    this.vaultOpen = true;
-    this.locked = false;
-    this.controls.enabled = true;
-    this.emitProgress();
-    this.ev.onToast({ kind: "vault", title: "The Sunken Vault is open", text: "Gold glitters in the dark. Touch the chest." });
+    try {
+      this.locked = true;
+      this.clearInput();
+      this.ev.onSequence?.(true);
+      this.touring = false;
+      this.controls.enabled = false;
+      const L = (v: THREE.Vector3) => A.group.localToWorld(v.clone());
+      this.ev.onToast({ kind: "vault", title: "All five seals are lit", text: "Something vast stirs in the north-western cave…" });
+      const far = this.camera.position.distanceTo(L(A.point(0))) > 28;
+      if (far) await this.travel(L(V(5, 5.5, 24)), L(V(0, 3, -4)), 3.8, 7);
+      if (token !== this.seq) return;
+      await this.travel(L(A.point(0.2).add(V(0, 0.6, 0))), L(A.point(0.46)), far ? 3.4 : 2.6, 0);
+      if (token !== this.seq) return;
+      const door = A.door;
+      await this.travel(L(A.point(0.5).setY(3.4)), L(A.point(door.t).setY(3.4)), 2.4, 0);
+      if (token !== this.seq) return;
+      // the door grinds open
+      this.audio.unlock();
+      door.tex.redraw(this.foundSymbols);
+      this.doorT = 0;
+      A.treasure!.group.visible = true;
+      await this.until(() => this.doorT >= 1, token);
+      if (token !== this.seq) return;
+      const chestW = L(A.treasure!.chest);
+      await this.travel(L(A.point(0.74).setY(4.2)), chestW.clone().add(V(0, -1.3, 0)), 3.6, 0);
+      if (token !== this.seq) return;
+      this.vaultOpen = true;
+      this.locked = false;
+      this.controls.enabled = !this.overlay && !this.revealing;
+      this.emitProgress();
+      this.ev.onToast({ kind: "vault", title: "The Sunken Vault is open", text: "Gold glitters in the dark. Touch the chest." });
+    } catch (error) {
+      console.error("Discovery sequence interrupted", error);
+      if (token === this.seq && !this.disposed) {
+        this.skipSequence();
+        this.ev.onToast({kind:"info",title:"Sequence recovered",text:"Your discoveries are safe. Continue exploring."});
+      }
+    } finally {
+      if (token === this.seq && !this.disposed) {
+        this.locked = false;
+        this.ev.onSequence?.(false);
+        this.controls.enabled = !this.overlay && !this.revealing && !this.flight;
+      }
+    }
   }
 
-  private openChest() {
-    if (this.chestOpen || !this.vaultOpen) return;
-    this.chestOpen = true;
-    this.chestT = 0;
+  private async openChest() {
+    if (this.chestOpen || !this.vaultOpen || this.overlay) return;
+    this.stopTour();const token=++this.seq;
+    this.chestOpen=true;this.chestOpening=true;this.chestT=0;this.locked=true;
+    this.clearInput();this.ev.onSequence?.(true);
     this.audio.treasure();
     const tr = this.caveA.treasure!;
     const c = this.caveA.group.localToWorld(tr.chest.clone());
@@ -1165,41 +1306,66 @@ export class World {
     this.effects.emit(c.x, c.y + 0.6, c.z, 40, { color: 0xffffff, speed: 4, life: 2.4, size: 0.8, buoy: 0.8 });
     this.flash(c.clone().add(V(0, 2, 0)), 0xffd36b, 90, 5);
     this.emitProgress();
-    this.revealing = true;
-    this.ev.onReveal({ kind: "treasure", id: "treasure", title: TREASURE.title, subtitle: "The Sunken Vault", text: TREASURE.text });
+    await this.until(()=>this.chestT>=1,token);
+    if(this.disposed || token!==this.seq)return;
+    this.chestOpening=false;this.locked=false;this.ev.onSequence?.(false);
+    this.revealTreasure();
+  }
+  private revealTreasure() {
+    this.revealing=true;this.controls.enabled=false;
+    this.ev.onReveal({kind:"treasure",id:"treasure",title:TREASURE.title,subtitle:"The Sunken Vault",text:TREASURE.text});
   }
 
   /* ----------------------------------- pearl ----------------------------------- */
   private async awakenReef() {
-    if (this.locked) {
-      window.setTimeout(() => void this.awakenReef(), 2000);
-      return;
-    }
-    const token = ++this.seq;
-    this.stopTour();
-    this.locked = true;
-    this.controls.enabled = false;
-    this.ev.onToast({ kind: "reef", title: "The reef awakens", text: "Something stirs in the giant clam…" });
-    const toCenter = V(-this.clamPos.x, 0, -this.clamPos.z).normalize();
-    const pos = this.clamPos.clone().addScaledVector(toCenter, 9).add(V(0, 5, 0));
-    await this.fly(pos, this.clamPos.clone().add(V(0, 1.4, 0)), 3.4, 4, false);
-    if (token !== this.seq) return;
-    this.audio.pearl();
-    this.clamT = 0;
+    if (this.disposed || this.pearlUnlocked) return;
+    // Commit the reward before starting its optional cinematic. Cancellation cannot lose it.
     this.pearlUnlocked = true;
-    const pr = this.relics.find((r) => r.def.id === "pearl")!;
-    pr.holder.visible = true;
-    pr.active = true;
-    this.halo.set(pr.halo, pr.model.haloSize, 0.7);
-    this.effects.emit(pr.base.x, pr.base.y, pr.base.z, 60, { color: 0xffc0dc, speed: 4, life: 3, size: 0.7, buoy: 0.7 });
-    this.flash(pr.base.clone().add(V(0, 1.5, 0)), 0xffb6d6, 70, 4);
-    this.mantas.attract(this.clamPos, 18);
+    const pearl = this.relics.find(r => r.def.id === 'pearl')!;
+    pearl.active = true; pearl.holder.visible = true; this.clamT = 0;
     this.emitProgress();
-    await this.wait(3.6, token);
-    if (token !== this.seq) return;
-    this.locked = false;
-    this.controls.enabled = true;
-    this.ev.onToast({ kind: "reef", title: "The Heart-Pearl is revealed", text: "Touch the pearl to hear the reef's memory." });
+    if (this.locked || this.revealing || this.overlay) return;
+    this.stopTour();
+    const token = ++this.seq;
+    try {
+      this.locked = true;
+      this.clearInput();
+      this.ev.onSequence?.(true);
+      this.controls.enabled = false;
+      this.ev.onToast({ kind: "reef", title: "The reef awakens", text: "Something stirs in the giant clam…" });
+      const toCenter = V(-this.clamPos.x, 0, -this.clamPos.z).normalize();
+      const pos = this.clamPos.clone().addScaledVector(toCenter, 9).add(V(0, 5, 0));
+      await this.travel(pos, this.clamPos.clone().add(V(0, 1.4, 0)), 3.4, 4);
+      if (token !== this.seq) return;
+      this.audio.pearl();
+      this.clamT = 0;
+      this.pearlUnlocked = true;
+      const pr = this.relics.find((r) => r.def.id === "pearl")!;
+      pr.holder.visible = true;
+      pr.active = true;
+      this.halo.set(pr.halo, pr.model.haloSize, 0.7);
+      this.effects.emit(pr.base.x, pr.base.y, pr.base.z, 60, { color: 0xffc0dc, speed: 4, life: 3, size: 0.7, buoy: 0.7 });
+      this.flash(pr.base.clone().add(V(0, 1.5, 0)), 0xffb6d6, 70, 4);
+      this.mantas.attract(this.clamPos, 18);
+      this.emitProgress();
+      await this.until(() => this.clamT >= 1, token);
+      if (token !== this.seq) return;
+      this.locked = false;
+      this.controls.enabled = !this.overlay && !this.revealing;
+      this.ev.onToast({ kind: "reef", title: "The Heart-Pearl is revealed", text: "Touch the pearl to hear the reef's memory." });
+    } catch (error) {
+      console.error("Discovery sequence interrupted", error);
+      if (token === this.seq && !this.disposed) {
+        this.skipSequence();
+        this.ev.onToast({kind:"info",title:"Sequence recovered",text:"Your discoveries are safe. Continue exploring."});
+      }
+    } finally {
+      if (token === this.seq && !this.disposed) {
+        this.locked = false;
+        this.ev.onSequence?.(false);
+        this.controls.enabled = !this.overlay && !this.revealing && !this.flight;
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -1227,8 +1393,10 @@ export class World {
   private loop = () => {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.loop);
+    if (document.hidden || this.overlay) { this.last = performance.now()/1000; return; }
     const nowS = performance.now() / 1000;
-    const dt = Math.min(0.05, Math.max(0.0005, nowS - this.last));
+    const elapsed = Math.max(0.0005, nowS - this.last);
+    const dt = Math.min(0.05, elapsed);
     this.last = nowS;
     this.t += dt;
     const t = this.t;
@@ -1238,15 +1406,17 @@ export class World {
     this.camera.position.sub(this.shakeOff);
     this.shakeOff.set(0, 0, 0);
 
+    this.previous.copy(this.camera.position);
     // ---- camera
+    const cinematicFrame = !!this.flight;
     if (this.flight) this.stepFlight(dt);
     else {
       this.handleKeys(dt);
-      const idle = t - this.lastInput > 16 && !this.revealing && this.started && !this.locked;
-      this.controls.autoRotate = idle;
+      this.controls.autoRotate = false;
+      void this.lastInput;
       this.controls.update();
     }
-    this.constrainCamera();
+    if (!cinematicFrame && !this.locked) this.constrainCamera();
 
     // ---- environment around the camera
     const cam = this.camera.position;
@@ -1279,19 +1449,21 @@ export class World {
     this.halo.commit();
 
     // camera shake (door rumble)
-    if (this.shake > 0.001) {
+    if (!this.settings.reducedMotion && this.shake > 0.001) {
       this.shakeOff.set((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
       this.camera.position.add(this.shakeOff);
       this.shake *= 1 - Math.min(1, dt * 1.5);
     }
 
+    this.waiters = this.waiters.filter(w => { if (w.token !== this.seq || w.test()) { w.resolve(); return false; } return true; });
+    this.updateTelemetry(dt);
     this.renderer.render(this.scene, this.camera);
-    this.perf(dt);
+    this.perf(elapsed);
   };
 
   private handleKeys(dt: number) {
-    if (!this.keys.size || this.locked) return;
-    const sp = (this.keys.has("shift") ? 30 : 13) * dt;
+    if (!this.started || this.locked || this.overlay || this.revealing) { this.velocity.set(0,0,0); return; }
+    const sp = this.keys.has("shift") ? 24 : 11;
     const f = V();
     this.camera.getWorldDirection(f);
     f.y = 0;
@@ -1306,32 +1478,19 @@ export class World {
     if (k.has("a") || k.has("arrowleft")) mv.sub(r);
     if (k.has("e") || k.has(" ")) mv.y += 1;
     if (k.has("q")) mv.y -= 1;
-    if (mv.lengthSq() === 0) return;
-    mv.normalize().multiplyScalar(sp);
-    this.camera.position.add(mv);
-    this.controls.target.add(mv);
+    mv.addScaledVector(f, -this.joystick.y).addScaledVector(r,this.joystick.x); mv.y += this.joystick.vertical;
+    if (mv.lengthSq()>1) mv.normalize();
+    mv.multiplyScalar(sp);
+    this.velocity.lerp(mv,1-Math.exp(-dt*4.5));
+    const movement = this.velocity.clone().multiplyScalar(dt);
+    this.camera.position.add(movement);
+    this.controls.target.add(movement);
   }
 
   private constrainCamera() {
-    const c = this.controls.target;
-    const cam = this.camera.position;
-    const r = Math.hypot(c.x, c.z);
-    const lim = 84;
-    if (r > lim) {
-      const k = lim / r;
-      const dx = c.x * k - c.x;
-      const dz = c.z * k - c.z;
-      c.x += dx;
-      c.z += dz;
-      cam.x += dx;
-      cam.z += dz;
-    }
-    const tf = floorAt(c.x, c.z) + 0.4;
-    if (c.y < tf) c.y = tf;
-    if (c.y > 45) c.y = 45;
-    const cf = floorAt(cam.x, cam.z) + 0.9;
-    if (cam.y < cf) cam.y = cf;
-    if (cam.y > 70) cam.y = 70;
+    const resolved = this.navigation.resolve(this.previous, this.camera.position);
+    const correction = resolved.clone().sub(this.camera.position);
+    this.camera.position.copy(resolved); this.controls.target.add(correction);
   }
 
   private updateCaveFactor(dt: number) {
@@ -1354,7 +1513,7 @@ export class World {
       r.excite = Math.max(0, r.excite - dt * 0.35);
       const bob = Math.sin(t * 1.3 + r.phase) * 0.1;
       r.holder.position.set(r.base.x, r.base.y + bob + r.excite * 0.35, r.base.z);
-      r.model.group.rotation.y += dt * (0.5 + r.excite * 1.6);
+      if(!(r.def.id==="tablet" && this.inspectedRelic==="tablet"))r.model.group.rotation.y += dt * (0.5 + r.excite * 1.6);
       r.model.tick(t + r.phase, r.excite);
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + r.phase);
       const a = (r.found ? 0.28 : 0.4) + pulse * 0.2 + r.excite * 0.4;
@@ -1432,11 +1591,12 @@ export class World {
   private perf(dt: number) {
     this.frames++;
     this.acc += dt;
-    if (this.frames >= 90) {
+    if (this.acc >= 3) {
       const fps = this.frames / this.acc;
       this.frames = 0;
       this.acc = 0;
-      if (this.started && fps < 46 && this.pr > 0.75) {
+      this.measuredFps = fps;
+      if (this.settings.quality === "auto" && this.started && fps < 40 && this.pr > 0.75) {
         this.slowWindows++;
         if (this.slowWindows >= 2) {
           this.slowWindows = 0;
@@ -1447,11 +1607,144 @@ export class World {
     }
   }
 
+  get mode() {
+    if (this.disposed) return 'disposed';
+    if (!this.built) return 'loading';
+    if (!this.started) return 'intro';
+    if (this.overlay) return 'paused';
+    if (this.locked) return this.chestOpening ? 'treasure-opening' : this.doorT >= 0 && !this.vaultOpen ? 'vault-opening' : 'reef-awakening';
+    if (this.revealing) return 'inspection';
+    if (this.touring) return 'tour';
+    if (this.flight) return 'transition';
+    return this.chestOpen ? 'completed' : 'exploration';
+  }
+
+  setOverlay(open: boolean) {
+    this.overlay = open;
+    this.clearInput();
+    this.controls.enabled = !open && !this.locked && !this.flight && !this.revealing && this.started;
+    this.audio.setPaused(open);
+    if (open) this.persist();
+  }
+  swim(x: number, y: number, vertical = 0) {
+    if (this.overlay || this.locked || this.revealing || !this.started) return;
+    this.joystick = {x:clamp(x,-1,1),y:clamp(y,-1,1),vertical:clamp(vertical,-1,1)};
+  }
+  interact() {
+    if (!this.started || this.locked || this.overlay || this.revealing || this.flight) return;
+    this.ndc.set(0,0); this.handleClick();
+  }
+  skipSequence() {
+    this.stopTour(); ++this.seq;
+    if (this.flight) {
+      const f = this.flight; this.flight=null;
+      this.camera.position.copy(f.to); this.controls.target.copy(f.toT); this.camera.lookAt(f.toT); f.done(false);
+    }
+    if (this.foundSymbols.size === 5 && !this.vaultOpen) this.finishVault();
+    this.pendingVault=false;
+    if(this.chestOpening) {this.chestOpening=false;this.chestT=1;this.caveA.treasure!.lid.rotation.x=-1.35;this.revealTreasure();}
+    if (this.pearlUnlocked) { this.clamT=1; this.clam.lid.rotation.x=-1; }
+    this.locked=false;
+    this.ev.onSequence?.(false);
+    this.controls.enabled=!this.overlay && !this.revealing && this.started;
+    this.ev.onFlight?.(false); this.persist();
+  }
+  private finishVault() {
+    const d = this.caveA.door!;
+    this.vaultOpen=true; this.doorT=1;
+    d.group.position.y=d.baseY-(d.radius*2+1.4);
+    this.caveA.treasure!.group.visible=true;
+    this.caveLightA.position.copy(this.caveA.group.localToWorld(this.caveA.treasure!.center.clone().add(V(0,4.2,0))));
+    this.caveLightA.color.setRGB(1,.68,.4);this.caveLightA.distance=36;this.caveLightA.intensity=70;
+    this.renderer.shadowMap.needsUpdate=true;
+    this.emitProgress();
+  }
+  applySettings(settings: Settings) {
+    const qualityChanged = settings.quality !== this.settings.quality;
+    this.settings={...settings};
+    const ratios = {auto:this.mobile?1:1.25,low:0.7,medium:1,high:1.5,ultra:2};
+    if (qualityChanged || !this.built) {
+      this.pr=Math.min(devicePixelRatio||1,ratios[settings.quality]);
+      this.frames=0;this.acc=0;this.slowWindows=0;
+    }
+    const low=settings.quality==='low';
+    this.renderer.shadowMap.enabled=!low;
+    this.renderer.shadowMap.needsUpdate=true;
+    if(this.snow) this.snow.points.geometry.setDrawRange(0, Math.floor(this.Q.snow*(low?0.35:1)));
+    if(this.rays) this.rays.group.visible=!low;
+    if(this.fish) this.fish.schools.forEach(s=>{s.mesh.count=Math.max(1,Math.floor(s.fish.length*(low?0.55:1)));});
+    this.audio.configure(settings);
+    this.resize();
+    if(this.built) this.persist();
+  }
+  restartExpedition() {
+    // visibilitychange may fire during reload; it must not resurrect the erased save.
+    if(!clearSave()) {
+      this.ev.onToast({kind:"info",title:"Could not erase the expedition",text:"Browser storage denied the request. Your current expedition has not been restarted."});
+      return;
+    }
+    this.savingEnabled = false;
+    location.reload();
+  }
+  private persist() {
+    if (!this.savingEnabled || !this.built || this.disposed) return;
+    const safe = !this.flight && !this.locked && !this.revealing && this.started;
+    const pose = safe ? {position:this.camera.position.toArray(),target:this.controls.target.toArray()} : this.saved?.pose ?? null;
+    const data: SaveData = {version:2, relics:this.relics.filter(r=>r.found).map(r=>r.def.id),symbols:[...this.foundSymbols],corals:this.reef.corals.flatMap((c,i)=>c.lit?[i]:[]),pearl:this.pearlUnlocked,vault:this.vaultOpen,treasure:this.chestOpen,locations:[...this.locations],pose,settings:this.settings};
+    this.saved=data;
+    if(!writeSave(data) && !this.storageWarned) { this.storageWarned=true;this.ev.onToast({kind:'info',title:'Saving unavailable',text:'Browser storage is blocked or full. This expedition will last until the tab closes.'}); }
+  }
+  private restore() {
+    const save=this.saved;
+    if(!save) return;
+    this.locations=new Set(save.locations);
+    this.relics.forEach(r=>{r.found=save.relics.includes(r.def.id);});
+    this.symbols.forEach(s=>{s.found=save.symbols.includes(s.def.id); if(s.found)this.foundSymbols.add(s.def.id);});
+    save.corals.forEach(i=>{if(this.reef.corals[i])this.reef.activate(i,-10);});
+    this.caveA.door?.tex.redraw(this.foundSymbols);
+    if(save.pearl) {
+      this.pearlStarted=this.pearlUnlocked=true; this.clamT=1;this.clam.lid.rotation.x=-1;
+      const p=this.relics.find(r=>r.def.id==='pearl')!;p.active=p.holder.visible=true;
+    }
+    if(save.vault) this.finishVault();
+    if(save.treasure) {
+      this.chestOpen=true;this.chestT=1;this.caveA.treasure!.lid.rotation.x=-1.35;
+    }
+  }
+  private updateTelemetry(dt: number) {
+    this.telemetryT+=dt;
+    if(this.telemetryT<0.35) return;
+    this.telemetryT=0;
+    const p=this.camera.position;
+    let name='Central Plaza';
+    const places:[string,number,number,number][]=[
+      ['Temple of Tides',LAYOUT.temple.x,LAYOUT.temple.z,22],['Eastern Hall',LAYOUT.mosque.x,LAYOUT.mosque.z,24],
+      ['The Bell Church',LAYOUT.church.x,LAYOUT.church.z,22],['The Colossus',0,-4,13],
+      ['The Fallen Sentinel',23,22,10],['The Old Avenue',0,-30,10],
+      ['Southeast Reef',36,36,19],['Southwest Reef',-33,31,19],
+    ];
+    for(const [n,x,z,r] of places) if(Math.hypot(p.x-x,p.z-z)<r) name=n;
+    for(const c of CARVES) if(Math.hypot(p.x-c.x,p.z-c.z)<c.r && p.y<9) name=c.cave.id==='A'?(this.vaultOpen?'The Sunken Vault':'North-western Cave'):'Glimmering Grotto';
+    if(this.started && !this.locations.has(name)) { this.locations.add(name); this.emitProgress(); }
+    const dir=this.camera.getWorldDirection(V());
+    this.ev.onTelemetry?.({location:name,depth:Math.max(0,Math.round(75-p.y)),heading:(Math.round(THREE.MathUtils.radToDeg(Math.atan2(dir.x,-dir.z)))+360)%360,fps:Math.round(this.measuredFps)});
+    if(this.t-this.lastSave>5) {this.lastSave=this.t;this.persist();}
+  }
+  private onVisibility = () => { this.onBlur(); this.last=performance.now()/1000; if(document.hidden)this.persist(); };
+  private onContextMenu = (event: Event) => event.preventDefault();
+  private onContextLost = (event: Event) => { event.preventDefault();this.setOverlay(true); this.ev.onError?.('The graphics context was lost. Reload to rebuild the underwater world from your last available save.'); };
+  private onContextRestored = () => { this.ev.onError?.('Graphics are available again. Reload to restore the expedition safely.'); };
+
   /* ------------------------------------------------------------------ */
   dispose() {
     this.disposed = true;
+    if(import.meta.env.DEV && (window as unknown as {__world?:World}).__world===this)delete (window as unknown as {__world?:World}).__world;
     cancelAnimationFrame(this.raf);
     this.seq++;
+    this.flight?.done(false); this.flight = null;
+    this.waiters.forEach(w => w.resolve()); this.waiters = [];
+    this.navigation.dispose();
+    this.envTarget?.dispose();
     this.ro?.disconnect();
     const el = this.renderer.domElement;
     el.removeEventListener("pointerdown", this.onDown);
@@ -1463,14 +1756,28 @@ export class World {
     window.removeEventListener("keydown", this.onKey);
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("blur", this.onBlur);
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    el.removeEventListener("webglcontextlost", this.onContextLost);
+    el.removeEventListener("webglcontextrestored", this.onContextRestored);
+    el.removeEventListener("contextmenu", this.onContextMenu);
     this.controls.dispose();
     this.audio.dispose();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh || (o as THREE.Points).isPoints || (o as THREE.LineSegments).isLineSegments) {
         (m.geometry as THREE.BufferGeometry | undefined)?.dispose();
+        (Array.isArray(m.material) ? m.material : [m.material]).forEach(mat => {
+          if (!mat) return; materials.add(mat);
+          Object.values(mat).forEach(v => { if (v instanceof THREE.Texture) textures.add(v); });
+          if (mat instanceof THREE.ShaderMaterial) Object.values(mat.uniforms).forEach(u => { if (u.value instanceof THREE.Texture) textures.add(u.value); });
+        });
       }
     });
+    materials.forEach(m => m.dispose()); textures.forEach(t => t.dispose());
+    UW.uDetail.value?.dispose();
+    Object.values(this.mats ?? {}).forEach(m => m.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     if (el.parentElement) el.parentElement.removeChild(el);

@@ -169,7 +169,8 @@ export class CoralReef {
     // placement
     const placed: { x: number; z: number }[] = [];
     LAYOUT.reefs.forEach((reef, ri) => {
-      const want = Math.floor(reef.n * density);
+      const want = reef.n; // Stable identities across graphics presets and devices.
+      void density;
       let tries = 0;
       let n = 0;
       while (n < want && tries++ < want * 60) {

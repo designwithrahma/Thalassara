@@ -136,11 +136,11 @@ function makeKelpBlade(h: number, w: number, tilt: number, rotY: number): THREE.
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     const t = y / h;
-    pos.setX(i, pos.getX(i) * (1 - 0.65 * Math.pow(t, 1.3)));
+    pos.setX(i, pos.getX(i) * Math.pow(Math.max(0.025, 1 - t), 0.7) * (0.85 + 0.15 * Math.sin(t * 32)));
     pos.setZ(i, pos.getZ(i) + Math.sin(t * 3.0) * 0.25 + tilt * t * t);
-    col[i * 3] = lerp(0.04, 0.4, t);
-    col[i * 3 + 1] = lerp(0.2, 0.62, t);
-    col[i * 3 + 2] = lerp(0.1, 0.22, t);
+    col[i * 3] = lerp(0.035, 0.12, t);
+    col[i * 3 + 1] = lerp(0.12, 0.28, t);
+    col[i * 3 + 2] = lerp(0.09, 0.18, t);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.rotateY(rotY);
@@ -149,7 +149,7 @@ function makeKelpBlade(h: number, w: number, tilt: number, rotY: number): THREE.
 
 /** Swaying kelp forest, animated entirely on the GPU. */
 export function buildKelp(count: number, avoid: (x: number, z: number) => boolean): THREE.InstancedMesh {
-  const blades = [makeKelpBlade(8, 0.8, 0.8, 0), makeKelpBlade(6, 0.7, -0.6, 1.2), makeKelpBlade(10, 0.9, 0.5, 2.3)];
+  const blades = [makeKelpBlade(5, 0.35, 0.8, 0), makeKelpBlade(4, 0.3, -0.6, 1.2), makeKelpBlade(6, 0.4, 0.5, 2.3)];
   const geo = mergeGeometries(blades)!;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {

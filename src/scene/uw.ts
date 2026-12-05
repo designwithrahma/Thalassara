@@ -122,6 +122,9 @@ export function patchMaterial<T extends THREE.MeshStandardMaterial>(mat: T, o: P
           float uwC = uwCaustic( vUwPos.xz * 0.27, uTime * 0.6 ) * uwBreak;
           outgoingLight += reflectedLight.directDiffuse * uwC * uwFacing * uwDepth * uCaustic * 1.5;
         }
+        // Beer-Lambert absorption: warm wavelengths disappear first with optical distance.
+        float uwDistance = length( cameraPosition - vUwPos );
+        outgoingLight *= exp( -vec3(0.009, 0.0028, 0.0014) * uwDistance );
         #include <opaque_fragment>`
       );
   };
