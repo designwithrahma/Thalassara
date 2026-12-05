@@ -1,0 +1,158 @@
+
+> thalassara@2.0.0 test:e2e
+> playwright test tests/browser/polish.spec.ts --reporter=list
+
+
+Running 6 tests using 1 worker
+
+  ✘  1 tests/browser/polish.spec.ts:11:1 › journal Revisit actually opens the selected relic (15.1s)
+  ✘  2 tests/browser/polish.spec.ts:19:1 › keyboard J from a story never stacks blocking dialogs (10.8s)
+  ✘  3 tests/browser/polish.spec.ts:24:1 › blur clears touch swimming and stale drag ownership (14.3s)
+  ✘  4 tests/browser/polish.spec.ts:28:1 › touch look uses client coordinates when movementX is absent (15.4s)
+  ✘  5 tests/browser/polish.spec.ts:35:1 › settings do not restart automatic graphics adaptation (11.1s)
+  ✘  6 tests/browser/polish.spec.ts:39:1 › pause does not mute the audio preference controls themselves (11.3s)
+
+
+  1) tests/browser/polish.spec.ts:11:1 › journal Revisit actually opens the selected relic ─────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Amphora of Glowing Brine' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Amphora of Glowing Brine' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Amphora of Glowing Brine' })
+
+
+      15 |   await page.getByRole('button',{name:"Explorer's journal",exact:true}).click();
+      16 |   await page.getByRole('button',{name:'Revisit',exact:true}).click();
+    > 17 |   await expect(page.getByRole('dialog',{name:'Amphora of Glowing Brine'})).toBeVisible();
+         |                                                                            ^
+      18 | });
+      19 | test('keyboard J from a story never stacks blocking dialogs',async({page})=>{
+      20 |   await boot(page);await page.evaluate(()=>{const w=(window as any).__world;w.focusRelic(w.relics[0],true);});
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:17:76
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/polish-journal-Revisit-actually-opens-the-selected-relic/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/polish-journal-Revisit-actually-opens-the-selected-relic/error-context.md
+
+  2) tests/browser/polish.spec.ts:19:1 › keyboard J from a story never stacks blocking dialogs ─────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      19 | test('keyboard J from a story never stacks blocking dialogs',async({page})=>{
+      20 |   await boot(page);await page.evaluate(()=>{const w=(window as any).__world;w.focusRelic(w.relics[0],true);});
+    > 21 |   await page.keyboard.press('j');expect(await page.getByRole('dialog').count()).toBe(1);
+         |                                                                                 ^
+      22 |   await expect(page.getByRole('dialog',{name:'Explorer’s journal'})).toBeVisible();
+      23 | });
+      24 | test('blur clears touch swimming and stale drag ownership',async({page})=>{
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:21:81
+
+    Error Context: test-results/polish-keyboard-J-from-a-story-never-stacks-blocking-dialogs/error-context.md
+
+  3) tests/browser/polish.spec.ts:24:1 › blur clears touch swimming and stale drag ownership ───────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  5
+    + Received  + 10
+
+      Array [
+    -   0,
+    -   0,
+    -   0,
+    -   0,
+    -   null,
+    +   1,
+    +   -1,
+    +   1,
+    +   1,
+    +   Object {
+    +     "id": 7,
+    +     "t": 9176.299999999814,
+    +     "x": 0,
+    +     "y": 0,
+    +   },
+      ]
+
+      24 | test('blur clears touch swimming and stale drag ownership',async({page})=>{
+      25 |   await boot(page);await page.evaluate(()=>{const w=(window as any).__world;w.swim(1,-1,1);w.pointers.add(7);w.down={id:7,x:0,y:0,t:performance.now()};window.dispatchEvent(new Event('blur'));});
+    > 26 |   expect(await page.evaluate(()=>{const w=(window as any).__world;return [w.joystick.x,w.joystick.y,w.joystick.vertical,w.pointers.size,w.down];})).toEqual([0,0,0,0,null]);
+         |                                                                                                                                                     ^
+      27 | });
+      28 | test('touch look uses client coordinates when movementX is absent',async({page})=>{
+      29 |   await boot(page);const before=await page.evaluate(()=>(window as any).__world.controls.target.toArray());
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:26:149
+
+    Error Context: test-results/polish-blur-clears-touch-swimming-and-stale-drag-ownership/error-context.md
+
+  4) tests/browser/polish.spec.ts:28:1 › touch look uses client coordinates when movementX is absent 
+
+    Error: expect(received).not.toBeCloseTo(expected, precision)
+
+    Expected: not 0
+
+
+      31 |   await page.locator('canvas').dispatchEvent('pointermove',{pointerId:12,pointerType:'touch',buttons:1,clientX:470,clientY:300,movementX:0,movementY:0});
+      32 |   expect(await page.evaluate(()=>(window as any).__world.camera.getWorldDirection((window as any).__world.controls.target.clone()).toArray())).not.toEqual(before);
+    > 33 |   expect(await page.evaluate(()=>{const w=(window as any).__world;return w.controls.target.clone().sub(w.camera.position).normalize().x;})).not.toBeCloseTo(0,3);
+         |                                                                                                                                                 ^
+      34 | });
+      35 | test('settings do not restart automatic graphics adaptation',async({page})=>{
+      36 |   await boot(page);
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:33:145
+
+    Error Context: test-results/polish-touch-look-uses-cli-01a5d-es-when-movementX-is-absent/error-context.md
+
+  5) tests/browser/polish.spec.ts:35:1 › settings do not restart automatic graphics adaptation ─────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0.75
+    Received: 1
+
+      35 | test('settings do not restart automatic graphics adaptation',async({page})=>{
+      36 |   await boot(page);
+    > 37 |   expect(await page.evaluate(()=>{const w=(window as any).__world;w.applySettings({...w.settings,quality:'auto'});w.pr=.75;w.applySettings({...w.settings,volume:.2});return w.pr;})).toBe(.75);
+         |                                                                                                                                                                                       ^
+      38 | });
+      39 | test('pause does not mute the audio preference controls themselves',async({page})=>{
+      40 |  await boot(page);await page.getByRole('button',{name:'Pause and settings'}).click();
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:37:183
+
+    Error Context: test-results/polish-settings-do-not-restart-automatic-graphics-adaptation/error-context.md
+
+  6) tests/browser/polish.spec.ts:39:1 › pause does not mute the audio preference controls themselves 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "suspended"
+    Received: "running"
+
+      39 | test('pause does not mute the audio preference controls themselves',async({page})=>{
+      40 |  await boot(page);await page.getByRole('button',{name:'Pause and settings'}).click();
+    > 41 |  expect(await page.evaluate(()=>(window as any).__world.audio.ctx?.state)).toBe('suspended');
+         |                                                                            ^
+      42 | });
+      43 |
+        at /home/user/Thalassara/tests/browser/polish.spec.ts:41:76
+
+    Error Context: test-results/polish-pause-does-not-mute-cba2a-ference-controls-themselves/error-context.md
+
+  6 failed
+    tests/browser/polish.spec.ts:11:1 › journal Revisit actually opens the selected relic ──────────
+    tests/browser/polish.spec.ts:19:1 › keyboard J from a story never stacks blocking dialogs ──────
+    tests/browser/polish.spec.ts:24:1 › blur clears touch swimming and stale drag ownership ────────
+    tests/browser/polish.spec.ts:28:1 › touch look uses client coordinates when movementX is absent 
+    tests/browser/polish.spec.ts:35:1 › settings do not restart automatic graphics adaptation ──────
+    tests/browser/polish.spec.ts:39:1 › pause does not mute the audio preference controls themselves 

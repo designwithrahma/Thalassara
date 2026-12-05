@@ -27,3 +27,7 @@ The existing shader source contains its own historical attribution notes (includ
 Dependency licenses remain those in the installed packages/lockfile. Principal runtime tools: React/React DOM (MIT), Three.js (MIT), three-mesh-bvh (MIT), clsx (MIT), tailwind-merge (MIT). Build/test tools include Vite, TypeScript, Tailwind, ESLint, Vitest and Playwright under their respective upstream licenses (commonly MIT, Apache-2.0 or dependency-specific terms). Chromium is development-only and contains multiple upstream component licenses; it is not shipped in the production HTML or repository.
 
 No ABZÛ, Subnautica, Journey or documentary game/film assets were copied. No unverified GLTF license claims or broken external model references were added.
+
+## Stabilization test dependency
+
+`@axe-core/playwright` and its `axe-core` dependency (both MPL-2.0 in the installed 4.14.1 packages) are development-only accessibility test dependencies; their source licenses are preserved in the package distributions. They are not imported into the runtime app or shipped in the production HTML. No new external art, models, fonts or audio were added during stabilization.

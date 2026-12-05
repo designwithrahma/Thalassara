@@ -1,5 +1,18 @@
 # Changelog
 
+## V2 stabilization audit — 2026-12-04
+
+- Fixed journal Revisit timing, J/story modal stacking, background input and shared mute state.
+- Fixed touch client-coordinate look, focus-loss drift, simultaneous joystick/depth ownership and cancellation.
+- Added swept camera-volume collision and solid-aware camera paths; corrected Sun seal framing beside the church rock bank.
+- Wait for chest-lid completion, expose sequence skip, preserve earned rewards on interruption; recover invalid saved views and denied storage operations.
+- Suspend paused audio and separate live ambient/effects buses; preserve Auto adaptation across unrelated settings.
+- Corrected edge-on tablet inspection, journal contrast/keyboard scrolling, reduced-motion DOM transitions and graphics-recovery focus.
+- Select synchronous shader preparation when parallel compilation is unsupported; show fullscreen denial rather than silently ignoring it.
+- Added regressions: 17 unit / 27 browser tests pass; 168 route-pair checks, five axe-scanned UI states, production no-debug/restore scenarios and 15 responsive sizes.
+- Refreshed actual screenshots, raw measurements and detailed [final audit](docs/FINAL_AUDIT.md). Preview/review only; target-device performance, cross-browser and physical accessibility/audio checks remain release gates.
+
+
 ## 2.0.0 review branch — 2026-12-04
 
 ### Gameplay and lifecycle

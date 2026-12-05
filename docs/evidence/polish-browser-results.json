@@ -1,0 +1,1098 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/home/user/Thalassara/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/home/user/Thalassara/playwright.config.ts",
+    "rootDir": "/home/user/Thalassara/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/Thalassara/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/Thalassara/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/user/Thalassara/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/user/Thalassara/tests/browser",
+        "snapshotDir": "/home/user/Thalassara/tests/browser",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--ash-no-nudges",
+              "--disable-domain-reliability",
+              "--disable-print-preview",
+              "--disk-cache-size=33554432",
+              "--no-default-browser-check",
+              "--no-pings",
+              "--font-render-hinting=none",
+              "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process",
+              "--enable-features=SharedArrayBuffer",
+              "--ignore-gpu-blocklist",
+              "--in-process-gpu",
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+              "--allow-running-insecure-content",
+              "--disable-setuid-sandbox",
+              "--disable-site-isolation-trials",
+              "--disable-web-security",
+              "--headless='shell'",
+              "--no-sandbox",
+              "--no-zygote"
+            ]
+          },
+          "baseURL": "http://localhost:5173",
+          "viewport": {
+            "width": 960,
+            "height": 600
+          },
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "artifacts/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --host 0.0.0.0",
+      "url": "http://localhost:5173",
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "expedition.spec.ts",
+      "file": "expedition.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "desktop input, overlay isolation, focus, navigation and settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 27226,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:25:01.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-90865fc833fe80de3516",
+          "file": "expedition.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "unique progression, tour/pearl race, frame-complete vault, treasure and reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32984,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:25:29.216Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-0ff6a9d2f6dd893eec7c",
+          "file": "expedition.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "cancellation settles flights and keeps earned pearl and vault rewards",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10837,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:26:02.222Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-6d4be42c1a1f6881c2e7",
+          "file": "expedition.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "responsive layouts and touch control pointer ownership",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12800,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:26:13.074Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-e6a4905599954d20134d",
+          "file": "expedition.spec.ts",
+          "line": 311,
+          "column": 1
+        },
+        {
+          "title": "landmark renders and actual rendering workload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23930,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "WORKLOAD {\n  render: { frame: \u001b[33m68\u001b[39m, calls: \u001b[33m30\u001b[39m, triangles: \u001b[33m183066\u001b[39m, points: \u001b[33m1521\u001b[39m, lines: \u001b[33m0\u001b[39m },\n  memory: { geometries: \u001b[33m157\u001b[39m, textures: \u001b[33m16\u001b[39m },\n  gpu: \u001b[32m'WebKit WebGL'\u001b[39m\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:26:25.889Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-9ec15284acbafc898da1",
+          "file": "expedition.spec.ts",
+          "line": 370,
+          "column": 1
+        },
+        {
+          "title": "real cave geometry admits both centerline routes and closed vault blocks swimming",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10184,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CAVE_SWEEPS { grotto: \u001b[33m0\u001b[39m, closed: \u001b[33m10.136751773273808\u001b[39m, open: \u001b[33m1.5888218580782548e-14\u001b[39m }\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:26:49.833Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-4337c51c5978ea23e4dd",
+          "file": "expedition.spec.ts",
+          "line": 410,
+          "column": 1
+        },
+        {
+          "title": "aimed keyboard discovery, drag suppression, corrupted save recovery and confirmed restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25230,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:27:00.041Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-d1c89baef9a3adc5df91",
+          "file": "expedition.spec.ts",
+          "line": 438,
+          "column": 1
+        },
+        {
+          "title": "every relic has a collision-reachable inspection ray and every seal faces navigable water",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14579,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "REACHABLE_DISCOVERIES [\n  { id: \u001b[32m'tablet'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'astrolabe'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'chalice'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'crown'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'mask'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'amphora'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'orb'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'pearl'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m },\n  { id: \u001b[32m'wave'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m3.730349362740526e-14\u001b[39m },\n  { id: \u001b[32m'eye'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m3.552713678800501e-14\u001b[39m },\n  { id: \u001b[32m'spiral'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m4.263256414560601e-14\u001b[39m },\n  { id: \u001b[32m'sun'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m2.8000000000001126\u001b[39m },\n  { id: \u001b[32m'trident'\u001b[39m, reachable: \u001b[33mtrue\u001b[39m, error: \u001b[33m1.8130057415561995\u001b[39m }\n]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:27:25.299Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-0381723d1138d8a14083",
+          "file": "expedition.spec.ts",
+          "line": 495,
+          "column": 1
+        },
+        {
+          "title": "production single-file build loads, descends and exposes no debug world",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14170,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:27:39.898Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58b0e299fbbf5848cf20-5d6bd176100dba7d81ea",
+          "file": "expedition.spec.ts",
+          "line": 552,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "polish.spec.ts",
+      "file": "polish.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "journal Revisit actually opens the selected relic",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28726,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:27:54.123Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-9f9a591184de56676dfd",
+          "file": "polish.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "keyboard J from a story never stacks blocking dialogs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8441,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:28:22.908Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-e8e80e6b91fdeea6a482",
+          "file": "polish.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "blur clears touch swimming and stale drag ownership",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18084,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:28:31.364Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-278b836200014496aba2",
+          "file": "polish.spec.ts",
+          "line": 24,
+          "column": 1
+        },
+        {
+          "title": "touch look uses client coordinates when movementX is absent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12763,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:28:49.464Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-fb757fd6e8bc68a80139",
+          "file": "polish.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "settings do not restart automatic graphics adaptation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13035,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:29:02.255Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-0674774f40fdd778278f",
+          "file": "polish.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "pause suspends procedural audio and resume restarts it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12546,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:29:15.308Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-899b67b8da25fcbcaa2e",
+          "file": "polish.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "all guided-tour legs have solid-free swept camera routes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14054,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "AUDITED_TOUR_ROUTES [\n  {\n    name: \u001b[32m'The Colossus: a king who ruled by listening'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'The Temple of Tides'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'The Eastern Hall: dome, minarets and a silent courtyard'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'The Bell Church, still standing tall'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'The Southeast Reef: touch the corals to wake them'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'The Southwest Reef'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'A sealed cave to the north-west…'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  },\n  {\n    name: \u001b[32m'…and the Glimmering Grotto to the north-east'\u001b[39m,\n    exists: \u001b[33mtrue\u001b[39m,\n    blocked: \u001b[33mfalse\u001b[39m,\n    completed: \u001b[33mtrue\u001b[39m\n  }\n]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:29:27.869Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-04836c7c7bda8b37d74e",
+          "file": "polish.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "joystick and depth pointers remain independent and cancel cleanly",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6951,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:29:41.941Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-b5680ee8cca83816cdc0",
+          "file": "polish.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "mute preference has one source of truth across keyboard and settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15388,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:29:48.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-07f41bbc7d9a5d9fd9ce",
+          "file": "polish.spec.ts",
+          "line": 82,
+          "column": 1
+        },
+        {
+          "title": "blocked saves, obstructed saved views, and denied restart are recoverable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23897,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:30:04.310Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-7d8967332e4cd7b0dd18",
+          "file": "polish.spec.ts",
+          "line": 95,
+          "column": 1
+        },
+        {
+          "title": "treasure waits for the lid; skipping settles its visual and narrative state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10141,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:30:28.228Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-7c3d00365d36c5019288",
+          "file": "polish.spec.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "WebGL startup failure offers recovery rather than an infinite loading screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:30:38.400Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-d19a03e3af57b752d450",
+          "file": "polish.spec.ts",
+          "line": 119,
+          "column": 1
+        },
+        {
+          "title": "DOM accessibility smoke: title, HUD, journal, settings and story",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25913,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "AXE_AUDIT [{\"state\":\"title\",\"violations\":[]},{\"state\":\"HUD\",\"violations\":[]},{\"state\":\"journal\",\"violations\":[]},{\"state\":\"settings\",\"violations\":[]},{\"state\":\"story\",\"violations\":[]}]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:30:38.820Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-f687635c88feebcf69d1",
+          "file": "polish.spec.ts",
+          "line": 126,
+          "column": 1
+        },
+        {
+          "title": "production restore and journal revisit use real controls without debug hooks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28993,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:31:04.743Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-8e3db198c8257229ff49",
+          "file": "polish.spec.ts",
+          "line": 140,
+          "column": 1
+        },
+        {
+          "title": "quality presets and live collision/path CPU samples are recorded without claiming FPS",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13116,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "POLISH_MEASUREMENTS {\"userAgent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36\",\"viewport\":[960,600],\"gpu\":\"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\",\"presets\":[{\"quality\":\"auto\",\"dpr\":1,\"drawCalls\":143,\"triangles\":234885,\"points\":2496,\"lines\":1536,\"shadows\":true,\"shafts\":true},{\"quality\":\"low\",\"dpr\":0.7,\"drawCalls\":131,\"triangles\":222655,\"points\":1521,\"lines\":1536,\"shadows\":false,\"shafts\":false},{\"quality\":\"medium\",\"dpr\":1,\"drawCalls\":143,\"triangles\":234885,\"points\":2496,\"lines\":1536,\"shadows\":true,\"shafts\":true},{\"quality\":\"high\",\"dpr\":1,\"drawCalls\":143,\"triangles\":234885,\"points\":2496,\"lines\":1536,\"shadows\":true,\"shafts\":true},{\"quality\":\"ultra\",\"dpr\":1,\"drawCalls\":143,\"triangles\":234885,\"points\":2496,\"lines\":1536,\"shadows\":true,\"shafts\":true}],\"navigationMs\":0.037,\"paths\":[{\"name\":\"The Colossus: a king who ruled by listening\",\"milliseconds\":0.2999999998137355,\"waypoints\":2},{\"name\":\"The Temple of Tides\",\"milliseconds\":4.900000000372529,\"waypoints\":2},{\"name\":\"The Eastern Hall: dome, minarets and a silent courtyard\",\"milliseconds\":2.400000000372529,\"waypoints\":2},{\"name\":\"The Bell Church, still standing tall\",\"milliseconds\":6.599999999627471,\"waypoints\":2},{\"name\":\"The Southeast Reef: touch the corals to wake them\",\"milliseconds\":0.09999999962747097,\"waypoints\":2},{\"name\":\"The Southwest Reef\",\"milliseconds\":6.1000000005587935,\"waypoints\":2},{\"name\":\"A sealed cave to the north-west…\",\"milliseconds\":9,\"waypoints\":2},{\"name\":\"…and the Glimmering Grotto to the north-east\",\"milliseconds\":4.7999999998137355,\"waypoints\":2}]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:31:33.755Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-f9a2ea91d3c01b5e2a6d",
+          "file": "polish.spec.ts",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "title": "tablet inspection shows its inscribed face instead of the thin edge",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24843,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:31:46.890Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-abd23307f558e404725c",
+          "file": "polish.spec.ts",
+          "line": 177,
+          "column": 1
+        },
+        {
+          "title": "context loss exposes reload recovery and disposal settles pending resources",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12667,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:32:11.784Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-c8d31710380ff90bdf4a",
+          "file": "polish.spec.ts",
+          "line": 183,
+          "column": 1
+        },
+        {
+          "title": "camera routing remains connected across twelve exploration starting views",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10771,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "ROUTE_MATRIX { count: \u001b[33m168\u001b[39m, failures: [], maxMs: \u001b[33m67.90000000037253\u001b[39m }\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T02:32:24.474Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12948a1c8bc2a97af126-01d3559a9954ff64346f",
+          "file": "polish.spec.ts",
+          "line": 193,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T02:25:01.279Z",
+    "duration": 454067.147,
+    "expected": 27,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

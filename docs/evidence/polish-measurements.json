@@ -1,0 +1,103 @@
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+  "viewport": [
+    960,
+    600
+  ],
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "presets": [
+    {
+      "quality": "auto",
+      "dpr": 1,
+      "drawCalls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536,
+      "shadows": true,
+      "shafts": true
+    },
+    {
+      "quality": "low",
+      "dpr": 0.7,
+      "drawCalls": 131,
+      "triangles": 222655,
+      "points": 1521,
+      "lines": 1536,
+      "shadows": false,
+      "shafts": false
+    },
+    {
+      "quality": "medium",
+      "dpr": 1,
+      "drawCalls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536,
+      "shadows": true,
+      "shafts": true
+    },
+    {
+      "quality": "high",
+      "dpr": 1,
+      "drawCalls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536,
+      "shadows": true,
+      "shafts": true
+    },
+    {
+      "quality": "ultra",
+      "dpr": 1,
+      "drawCalls": 143,
+      "triangles": 234885,
+      "points": 2496,
+      "lines": 1536,
+      "shadows": true,
+      "shafts": true
+    }
+  ],
+  "navigationMs": 0.037,
+  "paths": [
+    {
+      "name": "The Colossus: a king who ruled by listening",
+      "milliseconds": 0.2999999998137355,
+      "waypoints": 2
+    },
+    {
+      "name": "The Temple of Tides",
+      "milliseconds": 4.900000000372529,
+      "waypoints": 2
+    },
+    {
+      "name": "The Eastern Hall: dome, minarets and a silent courtyard",
+      "milliseconds": 2.400000000372529,
+      "waypoints": 2
+    },
+    {
+      "name": "The Bell Church, still standing tall",
+      "milliseconds": 6.599999999627471,
+      "waypoints": 2
+    },
+    {
+      "name": "The Southeast Reef: touch the corals to wake them",
+      "milliseconds": 0.09999999962747097,
+      "waypoints": 2
+    },
+    {
+      "name": "The Southwest Reef",
+      "milliseconds": 6.1000000005587935,
+      "waypoints": 2
+    },
+    {
+      "name": "A sealed cave to the north-west…",
+      "milliseconds": 9,
+      "waypoints": 2
+    },
+    {
+      "name": "…and the Glimmering Grotto to the north-east",
+      "milliseconds": 4.7999999998137355,
+      "waypoints": 2
+    }
+  ]
+}

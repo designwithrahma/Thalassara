@@ -1,54 +1,41 @@
-# Known limitations and outstanding scope
+# Known limitations and outstanding verification
 
-This is a functioning, tested improvement branch, **not completion of the entire 36-section master brief**. Review before merging. No production-readiness, complete accessibility, or real-device FPS certification is claimed.
+**Current status: ready for preview/review only, not production-certified.** The [final stabilization audit](FINAL_AUDIT.md) is the authoritative bug register and evidence report. Passing automated fixtures does not prove every defect has been found.
 
-## Implemented and exercised
+## Stabilization now exercised
 
-- Original city, lore, all eight relic identities, five glyphs and two independent progression routes retained.
-- Swimming inertia/drag-look, depth movement, keyboard F interaction, basic BVH-assisted structural collision, cave boundary access.
-- Frame-synchronized door/clam sequencing, cancellation settlement, pearl/tour race fix, earned rewards surviving interruption.
-- Validated local saving with matching open-door/clam/chest/seal/coral visual restoration and confirmed restart.
-- Journal input isolation, shared modal focus trap/restoration, controls/settings, touch joystick/depth/action controls, reduced-motion camera transitions, measured heading/depth and recorded places.
-- Restrained title/journal/interface revision, resized/tapered kelp, distance colour absorption.
-- Type checking, lint, unit tests, Chromium fixture-based gameplay/browser tests and screenshots.
+- Original city, lore, eight relics, five seals and independent coral/pearl vs vault/chest routes preserved.
+- Journal/story/settings handoffs, keyboard focus/input isolation and single-source mute preference.
+- Touch-look without mouse-relative motion fields; focus-loss reset; independent joystick/depth pointer ownership.
+- Swept camera-volume structural collision, cave boundaries, dynamic vault collider and collision-routed transitions.
+- Eight tour legs and 168 camera route pairs from twelve starting views; closed/open door, all thirteen discovery inspection rays.
+- Frame-complete chest narrative/skip settlement, earned reward retention, complete reload restoration, continued exploration.
+- Storage quota/denied erase/out-of-world pose recovery; readable tablet and Sun framing.
+- Live audio bus configuration and pause/resume; capability-aware shader warmup; explicit focus-contained graphics recovery.
+- **17 unit and 27 browser tests passed**. Axe selected WCAG A/AA rules found no violations in five scanned UI states. Fifteen viewport sizes received overflow/settings interaction checks.
 
-## Implemented but not fully verified
+These checks use software Chromium and controlled scene fixtures; see the audit for the distinction between actual inputs, staged poses, frame-driven progression and production smoke/restore tests.
 
-- General collision uses directional sweeps, not a true capsule. Walls, cave centerlines and the closed door were tested; every possible corner/rock/statue overlap was not.
-- Safe return resets the camera without discoveries being lost, but its cinematic is not guaranteed collision-free.
-- Cleanup was audited and StrictMode startup exercised; repeated long-session GPU/audio heap measurements were not done.
-- Context loss has an explicit reload path; automatic context reconstruction is not implemented. The browser test invokes the handler, not a physical GPU reset.
-- Shader errors now produce diagnostics/recovery. There is **no universal low-complexity replacement shader/material pipeline**.
-- Audio sliders/mute/pause settings work at state/graph level. No subjective headphone/speaker mixing assessment was possible; existing long-running effect nodes do not retroactively rescale all sends when a slider changes.
-- Browser-local camera pose validation bounds numbers but does not reject all manually edited inside-solid poses.
-- Touch pointer handling was exercised through synthetic browser events/emulation. Real multi-finger phone play, browser chrome/notches and fullscreen behaviour need device testing.
-- Reduced motion changes camera durations/arcs/shake and DOM motion; ambient fish, currents and water continue moving.
+## Known remaining limitations
 
-## Partially implemented creative/technical brief
+- **Target-device performance is unverified.** Actual sandbox Low RAF intervals have severe stalls (24-frame mean ~466 ms, p95 ~2867 ms). This environment does not meet the 30–60 FPS target. It is not representative enough to certify a real GPU or phone. Route planning is on demand but the 168-pair test observed one plan around 68 ms.
+- **Physical devices / cross-browser:** only Linux Chromium/SwiftShader was tested. Safari, Firefox, Edge, real Mobile Chrome/Safari, multi-finger device use, notches/browser chrome, fullscreen permission transitions and thermal/battery behaviour remain unverified.
+- **Creatures:** original procedural fish/manta/jelly behaviours lack comprehensive architecture avoidance and may intersect solids. No creatures were hidden to mask this.
+- **Collision/routing:** swept volume checks cover registered structural meshes and the moving vault door, not every decorative/transparent/creature object. Tested routes are collision checked; arbitrary manually forged inside-solid poses are not completely classified by a general closed-volume test. The planner can refuse an unrouteable transition and safe return provides recovery; arbitrary geometry/path combinations are not exhaustively proven.
+- **Audio:** mix graph, live gains and pause/suspend verified programmatically. No subjective listening/mixing or physical autoplay/device interruption assessment was possible. Procedural sound and water ambience remain the original foundation.
+- **Lifecycle:** disposal removes canvas/listeners, settles flights/waits and closes audio; these paths are tested. Sustained repeated-session JS/GPU/audio heap trends have not been measured.
+- **Graphics fallback:** context loss has a reload recovery path, not automatic reconstruction. The handler was simulated, not a physical GPU reset. Unsupported parallel compilation uses synchronous warmup. Failed water shaders report diagnostics/recovery, but no universal replacement low-complexity shader pipeline exists.
+- **Accessibility:** DOM axe/focus/keyboard/reduced-motion checks are not WCAG certification or proof of nonvisual 3D playability. Screen reader, switch input, high zoom and colour-vision testing remain. Reduced motion changes camera arcs/duration/shake and DOM transitions; ambient water/creature motion continues.
+- **Quality tiers:** Low reduces particles/fish, shadows/shafts and DPR. Medium/High/Ultra mostly differ in resolution; High/Ultra were capped by DPR1 in this sandbox. Auto lowers quality but does not restore it upward.
+- **Visual scope:** original low-poly procedural architecture/statues/caves/reef remain, with faceting, simplified treasure geometry, repeated forms and occasional intersections. This audit is stabilization, not an arbitrary world remodel or photorealistic replacement. No elaborate separately authored finale, GLB/PBR pipeline, screen-space bloom/AO or physical water surface was added.
+- Optional map/photo mode, configurable key bindings, mobile speed toggle, pointer lock, cloud save and zone-based progressive loading/LOD remain outside the implemented scope. Drag-look is the provided alternative to pointer lock.
 
-- Existing procedural terrain/architecture/statues/caves/reef are preserved and selectively refined, **not extensively remodelled**. Faceting, simple treasure geometry, occasional intersections and repeated stone forms remain visible.
-- Camera transitions are still mostly direct arcs/authored cave flights. They are not a complete collision-aware path planner and may cross solid geometry during cinematic travel/revisits.
-- Reef and vault sequences wait for frame completion; treasure narrative appears while the chest begins opening rather than waiting for its lid to finish.
-- The title/inspection/vault stories provide a completion experience and continued exploration, not a separately authored elaborate finale.
-- Quality presets are useful but High/Ultra mostly change resolution, not distinct effect/asset tiers. Auto does not raise quality after a low-performance period.
-- Lifecycle remains an incremental refactor of `World.ts`. The observable mode prioritizes consistent flags; there is not a fully extracted state-machine system covering every named substate in the brief.
+## Process/deployment constraints
 
-## Not implemented
+- Vercel is off. No project inspection, deployment or production replacement occurred; Arena previews are session-bound.
+- Arena fixed branch `arena/275a3eb8-thalassara`, preventing creation of requested `thalassara-v2-polish`. Existing PR #1 remains open to `main`; no separate V2 integration branch was available and no merge was performed.
+- Default Playwright download host was blocked in this sandbox. npm-distributed Chromium plus runtime libraries enabled real rendering. Browser binaries, node_modules and build output are not committed; the local review archive includes the actual production HTML.
 
-- External GLB assets, new baked AO/normal/roughness texture pipeline, high-detail sculpted Colossus reconstruction.
-- Screen-space bloom/AO, physical water-surface refraction, zone-based progressive loading and distance LOD.
-- New complete flocking/obstacle avoidance against architecture; original fish/manta/jelly behaviours remain and creatures may cross solid geometry.
-- Optional exploration map, photo mode, fully configurable key bindings, dedicated mobile speed toggle and pointer-lock mode. Drag-look is the provided alternative.
-- A separate downloadable in-app screenshot system or cloud save. An external review archive is generated as a delivery artifact, not stored in Git.
+## Release gate
 
-## Environment limitations
-
-- Tested browser: software-rendered Linux Chromium only. Firefox, Edge, Safari, real Mobile Chrome and Mobile Safari were not tested.
-- The 30–60 FPS real-device targets are unverified; the sandbox RAF samples were very slow and unstable. See PERFORMANCE.md.
-- Default Playwright browser download host was blocked. An npm-distributed Chromium binary and its bundled runtime libraries made actual browser testing possible; no browser binaries are committed.
-- Vercel connector was off. No Vercel project inspection, deployment or production replacement occurred. Arena previews are session-bound.
-- The fixed Arena branch name prevented creation of `thalassara-v2`. Work stays on `arena/275a3eb8-thalassara`.
-
-## Recommended review gate
-
-Before merging for a public release: manually complete both routes on a real desktop GPU and phone; inspect cinematic travel from caves/roofed ruins; test Safari/Firefox; measure sustained frame times/memory; refine the procedural environment and fallback rendering. The current automated scene fixtures are valuable regressions, not a substitute for those checks.
+Manually finish both routes on real desktop and phone hardware, inspect transitions from cave/ruin states, measure sustained frame time/memory, test browser/audio/fullscreen failure modes and complete assistive-technology review. Resolve any target-device P0/P1 findings before declaring a public production release.

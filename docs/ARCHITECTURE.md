@@ -1,5 +1,7 @@
 # Architecture and invariants
 
+> Historical V2 milestone report. The later [final stabilization audit](FINAL_AUDIT.md) supersedes test counts and resolved limitations below.
+
 ## Lifecycle
 
 `App` creates one `World` per effect and disposes it on cleanup. Build stages report percentages only when reaching real procedural preparation milestones, yielding to a frame between stages. After geometry, interaction placement, BVH construction and `compileAsync`, the render loop starts. Stage checks reject work after disposal. The title's CSS exit is the only presentation delay; it does not delay world preparation.

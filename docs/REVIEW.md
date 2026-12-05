@@ -2,6 +2,10 @@
 
 Actual browser renders, not concept art. Small JPEG copies of Playwright PNG captures. Baseline title was captured at 1440×900; baseline plaza and updated desktop scene captures use 960×600. Updated title/journal/settings are from the browser test run; mobile is 390×844. Low graphics / software Chromium was used for most scene captures. World pose was controlled for reproducibility.
 
+Current stabilization audit: [fix register and test evidence](FINAL_AUDIT.md). Captures were refreshed from the final stabilization browser run.
+
+[Descent](screenshots/after-descent.jpg) · [Cave interior](screenshots/after-cave-interior.jpg) · [Completed expedition](screenshots/after-completion.jpg) · [Production settings](screenshots/after-production-settings.jpg)
+
 ## Before and after
 
 ### Original title

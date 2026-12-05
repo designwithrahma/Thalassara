@@ -1,5 +1,7 @@
 # Source audit and corrective work
 
+> Historical V2 milestone report. The later [final stabilization audit](FINAL_AUDIT.md) supersedes test counts and resolved limitations below.
+
 Date: 2026-12-04. Repository verified with `git remote -v` and `gh repo view`: `designwithrahma/Thalassara`, default branch `main`. `git fetch origin` completed. Both original HEAD and fetched `origin/main` were `226e4e5c043388026ca645c61d98f2640eee7b8a`; the worktree was clean. One original upload commit was present. No changes were merged from another branch or existing work overwritten.
 
 Arena mandates `arena/275a3eb8-thalassara`; creating/switching to the requested `thalassara-v2` was not permitted. The original commit remains the recoverable source checkpoint. `main` has not been pushed to or rewritten.

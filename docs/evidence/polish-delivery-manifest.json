@@ -1,0 +1,25 @@
+{
+  "readiness": "preview/review only; not production-certified",
+  "auditBaseline": "878a2bde5b2a449aaaf2d7357094f959461b702e",
+  "verifiedRuntimeCommit": "a94edaa",
+  "branch": "arena/275a3eb8-thalassara",
+  "pullRequest": "https://github.com/designwithrahma/Thalassara/pull/1",
+  "build": {
+    "path": "dist/index.html",
+    "bytes": 1079836,
+    "gzipBytes": 298497,
+    "sha256": "fa00b3c66d2c375d8ce15e091370738d14420f6388e9cdddfc4463898aaef7ca"
+  },
+  "checks": {
+    "unitPassed": 17,
+    "browserPassed": 27,
+    "browserDurationMinutes": 7.6,
+    "routePairs": 168,
+    "routeFailures": 0,
+    "responsiveSizes": 15,
+    "axeStates": 5,
+    "axeViolations": 0,
+    "npmAuditVulnerabilities": 0
+  },
+  "productionDeployment": false
+}

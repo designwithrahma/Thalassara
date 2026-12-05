@@ -1,4 +1,4 @@
-# THALASSARA V2 — delivered review milestone
+# THALASSARA V2 — stabilization delivery
 
 ## Open the experience
 
@@ -19,7 +19,13 @@ Original narrative, all eight relics, five seal glyphs and independent treasure/
 
 The review archive is a supplemental local delivery artifact containing tracked source/documentation/screenshots plus `dist/index.html`; GitHub remains the source of truth. The original checkpoint is recoverable from existing Git history. To inspect it without affecting this branch, use `git show 226e4e5c043388026ca645c61d98f2640eee7b8a:<path>` or `git archive`.
 
-## Verification
+## Current stabilization verification
+
+The independent follow-up audit starts at `878a2bd` and is documented in [FINAL_AUDIT.md](FINAL_AUDIT.md). It fixes modal/revisit handoffs, touch-look/blur/multitouch, audio preference routing, adaptive quality resets, swept-volume collision and solid-aware camera routing, Sun/tablet framing, chest timing, storage failure and recovery accessibility.
+
+**Current checks: 17 unit tests and 27 browser tests passed**, including 168 camera-route pairs, five axe-scanned UI states and two production scenarios. Fresh lockfile install, types/lint/build and npm audit (0 findings) passed. Current single HTML is approximately 1.080 MB / 301 kB gzip. Readiness is **preview/review only**. The updated local artifact is `artifacts/THALASSARA-V2-polish-review.zip`; production HTML is inside it.
+
+## Historical preceding-milestone verification
 
 - Clean lockfile installation: pass.
 - Strict TypeScript and ESLint: pass.
@@ -39,7 +45,7 @@ At the plaza, the original sampled 143 calls / 234,885 triangles / 2,496 points;
 
 ## Scope not complete
 
-This branch does **not** finish the entire cinematic master brief. Notably: no comprehensive high-detail architectural/statue rebuild, external GLB/PBR pipeline, advanced postprocessing, universal shader fallback, complete creature obstacle avoidance, collision-routed cinematic path planner, map or photo mode. Some cinematic flights can still cross solids. Real-device performance, audio mixing, multitouch, accessibility and long-session resource profiling need further review. [Full honest status](KNOWN_LIMITATIONS.md).
+This branch does **not** finish the entire cinematic master brief. Notably: no comprehensive high-detail architectural/statue rebuild, external GLB/PBR pipeline, advanced postprocessing, universal shader fallback, complete creature obstacle avoidance, map or photo mode. Stabilization adds collision-routed camera travel for the tested structural geometry; this is not an exhaustive guarantee for all decorative/dynamic objects. Real-device performance, audio mixing, multitouch, accessibility and long-session resource profiling need further review. [Full honest status](KNOWN_LIMITATIONS.md).
 
 ## Review and merge
 

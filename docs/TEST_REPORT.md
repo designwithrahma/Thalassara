@@ -1,5 +1,7 @@
 # Verification report
 
+> Historical V2 milestone report. The later [final stabilization audit](FINAL_AUDIT.md) supersedes test counts and resolved limitations below.
+
 Date: 2026-12-04. Results apply to this review branch, not to an independently deployed production site.
 
 ## Tooling and conditions
