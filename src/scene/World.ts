@@ -478,7 +478,13 @@ export class World {
       console.error("Underwater shader compilation", gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
       this.ev.onError?.("A water shader could not compile. Reload or try another WebGL browser.");
     };
-    try { await this.renderer.compileAsync(this.scene, this.camera); }
+    try {
+      if(this.renderer.extensions.has("KHR_parallel_shader_compile"))await this.renderer.compileAsync(this.scene,this.camera);
+      else {
+        console.info("Parallel shader compilation is unavailable; preparing shaders synchronously.");
+        this.renderer.compile(this.scene,this.camera);
+      }
+    }
     catch (error) { console.error(error); throw new Error("Shader preparation failed"); }
     if (this.disposed) throw new Error("disposed");
     this.restore();
