@@ -4,8 +4,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -16,7 +16,7 @@ jobs:
         run: |
           npm run preview -- --host 0.0.0.0 --port 5174 &
           npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: expedition-evidence

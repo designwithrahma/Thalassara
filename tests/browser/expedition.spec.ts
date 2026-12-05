@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import {auditConsole} from "./consoleAudit";
 async function boot(page: Page) {
   await page.goto("/?debug");
   await page
@@ -58,7 +59,7 @@ test("desktop input, overlay isolation, focus, navigation and settings", async (
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console",m=>{if(m.type()==="error" || m.type()==="warning")errors.push(m.text());});
+  auditConsole(page,test.info(),errors);
   await boot(page);
   await shot(page, "after-title");
   await page.getByRole("button", { name: /Begin the Descent/ }).click();
@@ -144,7 +145,7 @@ test("unique progression, tour/pearl race, frame-complete vault, treasure and re
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console",m=>{if(m.type()==="error" || m.type()==="warning")errors.push(m.text());});
+  auditConsole(page,test.info(),errors);
   await boot(page);
   await begin(page);
   await page.evaluate(() => {
