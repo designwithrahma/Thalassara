@@ -23,7 +23,7 @@ function Section({ title, right, children }: { title: string; right?: React.Reac
     <section className="mt-6">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="font-display text-sm font-semibold uppercase tracking-[0.25em] text-cyan-100/80">{title}</h3>
-        <span className="text-xs text-cyan-100/50">{right}</span>
+        <span className="text-xs text-cyan-100/60">{right}</span>
       </div>
       <div className="space-y-2">{children}</div>
     </section>
