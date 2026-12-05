@@ -14,6 +14,7 @@ export default defineConfig({
   },
   reporter: [
     ["list"],
+    ...(process.env.GITHUB_ACTIONS ? [["github"] as ["github"]] : []),
     ["json", { outputFile: "artifacts/browser-results.json" }],
   ],
   webServer: {
