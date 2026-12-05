@@ -44,9 +44,9 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [hover, setHover] = useState<string | null>(null);
   const [caption, setCaption] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
-  const [journal, setJournal] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [panel, setPanel] = useState<"journal" | "settings" | null>(null);
+  const journal = panel === "journal";
+  const settingsOpen = panel === "settings";
   const [settings, setSettings] = useState<Preferences>(
     () => loadSave()?.settings ?? defaults(),
   );
@@ -57,6 +57,9 @@ export default function App() {
     fps: 0,
   });
   const [flight, setFlight] = useState(false);
+  const [sequence, setSequence] = useState(false);
+  const settingsRef = useRef(settings);
+  const muted = settings.muted;
   const initialSave = useRef(!!loadSave());
   const timers = useRef<Set<number>>(new Set());
 
@@ -85,6 +88,7 @@ export default function App() {
         onTour: (c) => !cancelled && setCaption(c),
         onTelemetry: (d) => !cancelled && setTelemetry(d),
         onFlight: (active) => !cancelled && setFlight(active),
+        onSequence: (active) => !cancelled && setSequence(active),
         onError: (message) => !cancelled && setError(message),
       });
     } catch (e) {
@@ -123,54 +127,52 @@ export default function App() {
     timers.current.add(timer);
   }, []);
 
-  useEffect(() => {
-    world.current?.setOverlay(journal || settingsOpen);
-  }, [journal, settingsOpen]);
-  useEffect(() => {
-    setMuted(settings.muted);
-  }, [settings.muted]);
-  const changeSettings = (next: Preferences) => {
+  const showPanel = useCallback((next: "journal" | "settings" | null) => {
+    const w = world.current;
+    // Hand off world state synchronously; React effects run after click handlers.
+    if (next) w?.dismissReveal(true);
+    w?.setOverlay(next !== null);
+    setPanel(next);
+  }, []);
+  const changeSettings = useCallback((next: Preferences) => {
+    settingsRef.current = next;
     setSettings(next);
     world.current?.applySettings(next);
-  };
-
-  const toggleSound = useCallback(() => {
-    setMuted((m) => {
-      world.current?.setMuted(!m);
-      setSettings((s) => ({ ...s, muted: !m }));
-      return !m;
-    });
   }, []);
+  const toggleSound = useCallback(() => {
+    changeSettings({ ...settingsRef.current, muted: !settingsRef.current.muted });
+  }, [changeSettings]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!started || e.repeat) return;
       if ((e.target as HTMLElement)?.matches("input,select,textarea")) return;
       const k = e.key.toLowerCase();
-      if (k === "j" && !settingsOpen) setJournal((j) => !j);
+      if (k === "j" && !settingsOpen) showPanel(journal ? null : "journal");
       else if (k === "m") toggleSound();
       else if (k === "escape") {
-        if (journal) setJournal(false);
-        else if (settingsOpen) setSettingsOpen(false);
-        else if (!reveal && !flight && !caption) setSettingsOpen(true);
+        if (journal) showPanel(null);
+        else if (settingsOpen) showPanel(null);
+        else if (!reveal && !flight && !caption && !sequence) showPanel("settings");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [started, toggleSound, settingsOpen, journal, reveal, flight, caption]);
+  }, [started, toggleSound, settingsOpen, journal, reveal, flight, caption, sequence, showPanel]);
 
   const whisper = useMemo(() => whisperFor(progress), [progress]);
   const touring = caption !== null;
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#031a24]">
-      <div ref={mount} className="absolute inset-0" />
+    <div className={`relative h-[100dvh] w-screen overflow-hidden bg-[#031a24] ${settings.reducedMotion ? "motion-reduced" : ""}`}>
+      <div ref={mount} inert={!!panel || !!reveal || !!error || !started} className="absolute inset-0" />
 
       {started && (
         <>
+          <div inert={!!panel || !!reveal || !!error}>
           <Hud
             telemetry={telemetry}
-            onSettings={() => setSettingsOpen(true)}
+            onSettings={() => showPanel("settings")}
             progress={progress}
             muted={muted}
             touring={touring}
@@ -180,11 +182,12 @@ export default function App() {
             onSound={toggleSound}
             onJournal={() => {
               world.current?.audio.click();
-              setJournal(true);
+              showPanel("journal");
             }}
             onTour={() => void world.current?.startTour()}
             onHome={() => world.current?.resetView()}
           />
+          </div>
           <Toasts items={toasts} />
           {!journal && !settingsOpen && !reveal && (
             <MobileControls
@@ -192,7 +195,7 @@ export default function App() {
               onInteract={() => world.current?.interact()}
             />
           )}
-          {(flight || touring) && !journal && !settingsOpen && (
+          {(flight || touring || sequence) && !journal && !settingsOpen && !reveal && (
             <button
               className="skip-button"
               onClick={() => world.current?.skipSequence()}
@@ -204,35 +207,33 @@ export default function App() {
             <Settings
               settings={settings}
               onChange={changeSettings}
-              onClose={() => setSettingsOpen(false)}
+              onClose={() => showPanel(null)}
               onRestart={() => world.current?.restartExpedition()}
               onHome={() => {
-                setSettingsOpen(false);
-                world.current?.setOverlay(false);
+                showPanel(null);
                 world.current?.resetView();
               }}
             />
           )}
-          {reveal && (
+          {reveal && !panel && (
             <RevealCard
               data={reveal}
               onClose={() => world.current?.dismissReveal()}
               onJournal={() => {
-                world.current?.dismissReveal(true);
-                setJournal(true);
+                showPanel("journal");
               }}
             />
           )}
           {journal && progress && (
             <Journal
               progress={progress}
-              onClose={() => setJournal(false)}
+              onClose={() => showPanel(null)}
               onRelic={(id) => {
-                setJournal(false);
+                showPanel(null);
                 world.current?.flyToRelic(id);
               }}
               onSymbol={(id) => {
-                setJournal(false);
+                showPanel(null);
                 world.current?.flyToSymbol(id);
               }}
             />

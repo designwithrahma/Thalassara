@@ -56,7 +56,7 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
           </button>
         </div>
 
-        <div className="thin-scroll overflow-y-auto px-5 pb-6 sm:px-7">
+        <div role="region" aria-label="Expedition records" tabIndex={0} className="thin-scroll overflow-y-auto px-5 pb-6 sm:px-7">
           <Section title="Relics" right={`${p.relics.length} / ${p.relicTotal}`}>
             {RELICS.map((r) => {
               const found = p.relics.includes(r.id);
@@ -65,7 +65,7 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className={`font-display truncate text-sm font-semibold tracking-wide ${found ? "text-amber-100" : "text-cyan-100/60"}`}>{found ? r.name : r.secret && !p.pearlUnlocked ? "A secret relic" : "Undiscovered relic"}</div>
-                      <div className="text-[10px] uppercase tracking-[0.18em] text-cyan-100/40">{found ? r.place : "Location unknown"}</div>
+                      <div className="text-[10px] uppercase tracking-[0.18em] text-cyan-100/60">{found ? r.place : "Location unknown"}</div>
                     </div>
                     {found && (
                       <button onClick={() => onRelic(r.id)} className="shrink-0 rounded-full border border-amber-200/30 px-3 py-1.5 text-[11px] font-medium text-amber-100 transition hover:bg-amber-200/10">
@@ -73,7 +73,7 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
                       </button>
                     )}
                   </div>
-                  <p className={`mt-1.5 text-[12.5px] leading-relaxed ${found ? "text-cyan-50/75" : "italic text-cyan-100/45"}`}>{found ? r.lore : r.hint}</p>
+                  <p className={`mt-1.5 text-[12.5px] leading-relaxed ${found ? "text-cyan-50/75" : "italic text-cyan-100/60"}`}>{found ? r.lore : r.hint}</p>
                 </div>
               );
             })}
@@ -89,7 +89,7 @@ export default function Journal({ progress: p, onClose, onRelic, onSymbol }: Pro
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className={`font-display text-sm font-semibold tracking-wide ${found ? "text-cyan-50" : "text-cyan-100/55"}`}>{found ? s.name : "Unknown seal"}</div>
-                    <p className={`mt-0.5 text-[12.5px] leading-relaxed ${found ? "text-cyan-50/75" : "italic text-cyan-100/45"}`}>{found ? s.lore : s.hint}</p>
+                    <p className={`mt-0.5 text-[12.5px] leading-relaxed ${found ? "text-cyan-50/75" : "italic text-cyan-100/60"}`}>{found ? s.lore : s.hint}</p>
                   </div>
                   {found && (
                     <button onClick={() => onSymbol(s.id)} className="shrink-0 rounded-full border border-cyan-200/30 px-3 py-1.5 text-[11px] font-medium text-cyan-100 transition hover:bg-cyan-200/10">

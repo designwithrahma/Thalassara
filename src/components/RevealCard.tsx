@@ -33,7 +33,7 @@ export default function RevealCard({ data, onClose, onJournal }: { data: RevealD
             <div className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-cyan-100/50">{data.subtitle}</div>
           </div>
         </div>
-        <p className="thin-scroll relative mt-3 max-h-[28vh] overflow-y-auto pr-1 text-[13.5px] leading-relaxed text-cyan-50/85 sm:max-h-[34vh] sm:text-sm [@media(max-height:520px)]:max-h-[24vh] [@media(max-height:520px)]:text-xs">{data.text}</p>
+        <p tabIndex={0} role="region" aria-label="Discovery story" className="thin-scroll relative mt-3 max-h-[28vh] overflow-y-auto pr-1 text-[13.5px] leading-relaxed text-cyan-50/85 sm:max-h-[34vh] sm:text-sm [@media(max-height:520px)]:max-h-[24vh] [@media(max-height:520px)]:text-xs">{data.text}</p>
         <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 [@media(max-height:520px)]:mt-2">
           <button onClick={onJournal} className="rounded-full px-3 py-2 text-xs font-medium text-cyan-100/70 transition hover:bg-white/10 hover:text-white">
             Open journal

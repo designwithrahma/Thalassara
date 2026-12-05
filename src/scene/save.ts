@@ -125,7 +125,8 @@ export function writeSave(save: SaveData): boolean {
 export function clearSave() {
   try {
     localStorage.removeItem(SAVE_KEY);
+    return true;
   } catch {
-    /* storage may be unavailable */
+    return false;
   }
 }

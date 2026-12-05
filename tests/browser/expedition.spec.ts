@@ -60,7 +60,11 @@ test("desktop input, overlay isolation, focus, navigation and settings", async (
   page.on("pageerror", (e) => errors.push(e.message));
   await boot(page);
   await shot(page, "after-title");
-  await begin(page);
+  await page.getByRole("button", { name: /Begin the Descent/ }).click();
+  await page.evaluate(()=>{const w=(window as any).__world;for(let i=0;i<30 && w.flight;i++)w.stepFlight(.05);});
+  await shot(page,"after-descent");
+  await page.evaluate(()=>(window as any).__world.skipSequence());
+  await page.waitForTimeout(1650);
   const position = await page.evaluate(() =>
     (window as any).__world.camera.position.toArray(),
   );
@@ -221,7 +225,7 @@ test("unique progression, tour/pearl race, frame-complete vault, treasure and re
     }),
   ).toEqual({ door: 1, vault: true, locked: false });
   await shot(page, "after-vault");
-  await page.evaluate(() => (window as any).__world.openChest());
+  await page.evaluate(() => { void (window as any).__world.openChest(); });
   await advance(page, 2);
   await shot(page, "after-treasure");
   expect(
@@ -258,6 +262,7 @@ test("unique progression, tour/pearl race, frame-complete vault, treasure and re
     treasure: true,
     mode: "completed",
   });
+  await shot(page,"after-completion");
   expect(errors).toEqual([]);
 });
 test("cancellation settles flights and keeps earned pearl and vault rewards", async ({
@@ -331,12 +336,17 @@ test("responsive layouts and touch control pointer ownership", async ({
   await shot(page, "after-mobile");
   for (const [width, height] of [
     [320, 568],
+    [360, 640],
     [360, 800],
+    [375, 667],
     [390, 844],
+    [414, 896],
     [430, 932],
     [768, 1024],
+    [820, 1180],
     [1024, 768],
     [1280, 720],
+    [1366, 768],
     [1440, 900],
     [1920, 1080],
     [2560, 1080],
@@ -377,6 +387,8 @@ test("landmark renders and actual rendering workload", async ({ page }) => {
     }, i);
     await shot(page, `after-${names[i]}`);
   }
+  await page.evaluate(()=>{const w=(window as any).__world;w.camera.position.copy(w.caveB.group.localToWorld(w.caveB.point(.45)));w.controls.target.copy(w.caveB.group.localToWorld(w.caveB.point(.7)));w.camera.lookAt(w.controls.target);w.caveF=1;w.updateCaveFactor(.05);});
+  await shot(page,"after-cave-interior");
   console.log(
     "WORKLOAD",
     await page.evaluate(() => {

@@ -16,6 +16,7 @@ export default function Settings({
 }) {
   const ref = useDialog(onClose);
   const [confirm, setConfirm] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
   const change = (patch: Partial<Preferences>) =>
     onChange({ ...settings, ...patch });
   return (
@@ -126,16 +127,14 @@ export default function Settings({
           <button
             className="text-action"
             onClick={() => {
-              if (document.fullscreenElement) void document.exitFullscreen();
-              else
-                void document.documentElement
-                  .requestFullscreen()
-                  .catch(() => {});
+              const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+              void action.then(()=>setFullscreenError("")).catch(()=>setFullscreenError("Fullscreen is unavailable in this browser or embedded preview. Continue in the current window."));
             }}
           >
             Toggle fullscreen
           </button>
         )}
+        {fullscreenError && <p role="status" className="setting-note">{fullscreenError}</p>}
         {confirm ? (
           <div className="restart-confirm" role="alert">
             <p>Erase discoveries and begin a new expedition?</p>

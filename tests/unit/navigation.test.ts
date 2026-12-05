@@ -46,3 +46,27 @@ describe("swimming sweeps", () => {
     expect(n.resolve(p, p).distanceTo(p)).toBeLessThan(0.01);
   });
 });
+
+describe('camera-volume regressions',()=>{
+  it('blocks a grazing corner even when the centre ray misses',()=>{
+    const n=new Navigation();
+    const box=new THREE.Mesh(new THREE.BoxGeometry(1,8,1),new THREE.MeshBasicMaterial());
+    box.position.set(0,5,0);box.updateMatrixWorld();n.add(box);
+    const p=n.resolve(new THREE.Vector3(-3,5,.9),new THREE.Vector3(3,5,.9));
+    expect(p.x).toBeLessThan(-.5);n.dispose();
+  });
+  it('does not block slide or retreat along a touched surface',()=>{
+    const n=new Navigation();const box=new THREE.Mesh(new THREE.BoxGeometry(1,10,10));
+    box.position.y=5;box.updateMatrixWorld();n.add(box);
+    const start=new THREE.Vector3(-1.04,5,0);
+    expect(n.resolve(start,new THREE.Vector3(-1.04,5,3)).z).toBeCloseTo(3);
+    expect(n.resolve(start,new THREE.Vector3(-3,5,0)).x).toBeCloseTo(-3);n.dispose();
+  });
+  it('refreshes a moving vault collider without retaining the closed bounds',()=>{
+    const n=new Navigation();const door=new THREE.Mesh(new THREE.BoxGeometry(1,8,8));
+    door.position.y=4;door.updateMatrixWorld();n.add(door,true);
+    expect(n.segmentClear(new THREE.Vector3(-4,3,0),new THREE.Vector3(4,3,0))).toBe(false);
+    door.position.y=20;n.sync();
+    expect(n.segmentClear(new THREE.Vector3(-4,3,0),new THREE.Vector3(4,3,0))).toBe(true);n.dispose();
+  });
+});

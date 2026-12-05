@@ -19,6 +19,12 @@ export class AudioEngine {
   muted = false;
   private volume = 0.7;
   private effects = 0.8;
+  private ambient = 0.7;
+  private effectsBus!: GainNode;
+  private ambientSource!: GainNode;
+  private ambientReverb!: ConvolverNode;
+  private ambientWet!: GainNode;
+  private warned = false;
   private paused = false;
   private master!: GainNode;
   private amb!: GainNode;
@@ -38,12 +44,15 @@ export class AudioEngine {
 
   init() {
     if (this.ctx) {
-      void this.ctx.resume();
+      this.syncPlayback();
       return;
     }
     const AC: typeof AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
-    const ctx = new AC();
+    let ctx: AudioContext;
+    try { ctx=new AC(); } catch(error) {
+      console.warn("Audio could not start; the expedition can continue silently.",error);return;
+    }
     this.ctx = ctx;
 
     const comp = ctx.createDynamicsCompressor();
@@ -59,7 +68,10 @@ export class AudioEngine {
     this.convolver.buffer = this.makeIR(3.2);
     this.reverbGain = ctx.createGain();
     this.reverbGain.gain.value = 0.7;
-    this.convolver.connect(this.reverbGain).connect(this.master);
+    this.effectsBus = ctx.createGain();
+    this.effectsBus.gain.value = this.effects;
+    this.effectsBus.connect(this.master);
+    this.convolver.connect(this.reverbGain).connect(this.effectsBus);
 
     // noise buffer (brown)
     const len = ctx.sampleRate * 6;
@@ -73,28 +85,41 @@ export class AudioEngine {
     }
 
     this.amb = ctx.createGain();
-    this.amb.gain.value = 0.9;
+    this.amb.gain.value = this.ambient;
     this.amb.connect(this.master);
-    const ambSend = ctx.createGain();
-    ambSend.gain.value = 0.25;
-    this.amb.connect(ambSend).connect(this.convolver);
+    this.ambientSource = ctx.createGain();
+    this.ambientSource.connect(this.amb);
+    this.ambientReverb = ctx.createConvolver();
+    this.ambientReverb.buffer = this.convolver.buffer;
+    this.ambientWet = ctx.createGain();
+    this.ambientWet.gain.value = 0.25;
+    this.ambientSource.connect(this.ambientReverb).connect(this.ambientWet).connect(this.amb);
 
     this.startAmbience();
     this.timer = window.setInterval(() => this.scheduler(), 900);
     document.addEventListener("visibilitychange", this.onVis);
+    this.syncPlayback();
   }
 
   configure(s: Settings) {
-    this.volume=s.volume; this.effects=s.effects;this.muted=s.muted;
-    if(this.ctx) { this.master.gain.setTargetAtTime(this.muted || this.paused ? 0 : this.volume,this.ctx.currentTime,0.12); this.amb.gain.setTargetAtTime(s.ambient,this.ctx.currentTime,0.2); }
+    this.volume = s.volume; this.effects = s.effects; this.ambient = s.ambient; this.muted = s.muted;
+    if (this.ctx && this.master && this.amb && this.effectsBus) {
+      const t = this.ctx.currentTime;
+      this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, t, 0.12);
+      this.amb.gain.setTargetAtTime(this.ambient, t, 0.12);
+      this.effectsBus.gain.setTargetAtTime(this.effects, t, 0.12);
+    }
   }
-  setPaused(paused: boolean) { this.paused=paused;this.setMuted(this.muted); }
-
-  private onVis = () => {
-    if (!this.ctx) return;
-    if (document.hidden) void this.ctx.suspend();
-    else void this.ctx.resume();
-  };
+  setPaused(paused: boolean) { this.paused = paused; this.syncPlayback(); }
+  private syncPlayback() {
+    if (!this.ctx || this.ctx.state === 'closed') return;
+    const blocked = this.paused || document.hidden;
+    const operation = blocked ? this.ctx.suspend() : this.ctx.resume();
+    void operation.catch(error => {
+      if (!this.warned) { this.warned = true; console.warn('Audio playback unavailable; the expedition can continue silently.', error); }
+    });
+  }
+  private onVis = () => this.syncPlayback();
 
   private makeIR(sec: number) {
     const ctx = this.ctx!;
@@ -130,7 +155,7 @@ export class AudioEngine {
     this.ambFilter.Q.value = 0.6;
     const wg = ctx.createGain();
     wg.gain.value = 0.55;
-    n.connect(this.ambFilter).connect(wg).connect(this.amb);
+    n.connect(this.ambFilter).connect(wg).connect(this.ambientSource);
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.06;
     const lg = ctx.createGain();
@@ -153,7 +178,7 @@ export class AudioEngine {
     lg2.gain.value = 0.03;
     lfo2.connect(lg2).connect(sg.gain);
     lfo2.start();
-    n2.connect(bp).connect(sg).connect(this.amb);
+    n2.connect(bp).connect(sg).connect(this.ambientSource);
     n2.start();
 
     // drone
@@ -182,7 +207,7 @@ export class AudioEngine {
     tg.gain.value = 0.05;
     trem.connect(tg).connect(dg.gain);
     trem.start();
-    dl.connect(dg).connect(this.amb);
+    dl.connect(dg).connect(this.ambientSource);
 
     // slow evolving pad
     const padLP = ctx.createBiquadFilter();
@@ -190,10 +215,10 @@ export class AudioEngine {
     padLP.frequency.value = 1100;
     const padOut = ctx.createGain();
     padOut.gain.value = 0.9;
-    padLP.connect(padOut).connect(this.amb);
+    padLP.connect(padOut).connect(this.ambientSource);
     const padSend = ctx.createGain();
     padSend.gain.value = 0.8;
-    padOut.connect(padSend).connect(this.convolver);
+    padOut.connect(padSend).connect(this.ambientReverb);
     const notes = [146.83, 174.61, 220.0, 329.63, 233.08, 293.66, 349.23];
     notes.forEach((f, i) => {
       const o = ctx.createOscillator();
@@ -224,7 +249,7 @@ export class AudioEngine {
   }
 
   private scheduler() {
-    if (!this.ctx || this.muted || document.hidden) return;
+    if (!this.ctx || this.muted || this.paused || document.hidden) return;
     const r = Math.random();
     if (r < 0.5) {
       const n = 1 + ((Math.random() * 4) | 0);
@@ -238,7 +263,7 @@ export class AudioEngine {
 
   setMuted(m: boolean) {
     this.muted = m;
-    if (this.ctx) this.master.gain.setTargetAtTime(m || this.paused ? 0 : this.volume, this.ctx.currentTime, 0.12);
+    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.12);
   }
 
   /** 0 open water .. 1 deep inside a cave: darker, wetter */
@@ -247,6 +272,7 @@ export class AudioEngine {
     const t = this.ctx.currentTime;
     this.ambFilter.frequency.setTargetAtTime(420 - v * 230, t, 0.6);
     this.reverbGain.gain.setTargetAtTime(0.7 + v * 0.9, t, 0.6);
+    this.ambientWet.gain.setTargetAtTime(0.25 + v * 0.2, t, 0.6);
   }
 
   /* ---------------------------- primitives ---------------------------- */
@@ -260,18 +286,18 @@ export class AudioEngine {
       last = p;
     }
     const dry = ctx.createGain();
-    dry.gain.value = this.effects * (1 - wet * 0.4);
-    last.connect(dry).connect(this.master);
+    dry.gain.value = 1 - wet * 0.4;
+    last.connect(dry).connect(this.effectsBus);
     if (wet > 0) {
       const w = ctx.createGain();
-      w.gain.value = wet * this.effects;
+      w.gain.value = wet;
       last.connect(w).connect(this.convolver);
     }
     void gainNode;
   }
 
   tone(freq: number, dur: number, o: ToneOpts = {}) {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx || this.muted || this.paused || document.hidden) return;
     const ctx = this.ctx;
     const t0 = ctx.currentTime + (o.delay ?? 0);
     const osc = ctx.createOscillator();
@@ -292,7 +318,7 @@ export class AudioEngine {
   }
 
   private noise(dur: number, o: { type?: BiquadFilterType; f0: number; f1?: number; q?: number; gain?: number; attack?: number; pan?: number; wet?: number; delay?: number }) {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx || this.muted || this.paused || document.hidden) return;
     const ctx = this.ctx;
     const t0 = ctx.currentTime + (o.delay ?? 0);
     const src = this.noiseSrc();
@@ -319,7 +345,7 @@ export class AudioEngine {
   }
 
   whale() {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx || this.muted || this.paused || document.hidden) return;
     const f = 85 + Math.random() * 40;
     const dur = 4.5 + Math.random() * 2.5;
     const ctx = this.ctx;
@@ -429,7 +455,8 @@ export class AudioEngine {
     if (this.chordTimer !== null) window.clearTimeout(this.chordTimer);
     if (this.timer) window.clearInterval(this.timer);
     document.removeEventListener("visibilitychange", this.onVis);
-    if (this.ctx) void this.ctx.close();
+    if (this.ctx && this.ctx.state !== "closed") void this.ctx.close().catch(error => console.warn("Audio cleanup failed",error));
+    this.padGains=[];
     this.ctx = null;
   }
 }
