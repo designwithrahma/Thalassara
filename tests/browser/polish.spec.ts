@@ -184,8 +184,27 @@ test('context loss exposes reload recovery and disposal settles pending resource
   await boot(page);
   await page.locator('canvas').dispatchEvent('webglcontextlost',{});
   await expect(page.getByRole('alert')).toContainText('graphics context was lost');
-  await expect(page.getByRole('button',{name:'Reload expedition'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Reload saved expedition'})).toBeVisible();
   const disposed=await page.evaluate(async()=>{const w=(window as any).__world;let finished=false;void w.fly(w.home.pos,w.home.target,10).then(()=>finished=true);const context=w.audio.ctx;w.dispose();await Promise.resolve();return {mode:w.mode,canvases:document.querySelectorAll('canvas').length,flight:w.flight,waiters:w.waiters.length,finished,state:context.state};});
   expect(disposed).toMatchObject({mode:'disposed',canvases:0,flight:null,waiters:0,finished:true});
   expect(['closed','suspended']).toContain(disposed.state);
+});
+
+test('camera routing remains connected across twelve exploration starting views',async({page})=>{
+  await boot(page);
+  const matrix=await page.evaluate(()=>{
+    const w=(window as any).__world;w.finishVault();w.navigation.sync();
+    const origins=[{name:'plaza',pos:w.home.pos},...w.tourPois().map((p:any)=>({name:p.caption,pos:p.pos})),{name:'vault tunnel',pos:w.caveA.group.localToWorld(w.caveA.point(.4))},{name:'grotto interior',pos:w.caveB.group.localToWorld(w.caveB.point(.5))},{name:'treasure chamber',pos:w.caveA.group.localToWorld(w.caveA.point(.85))}];
+    const failures=[];let count=0;let maxMs=0;
+    for(const origin of origins) {
+      w.camera.position.copy(origin.pos);
+      const targets=[{name:'home',pos:w.home.pos},...w.relics.map((r:any)=>({name:r.def.id,pos:w.relicView(r).pos})),...w.symbols.map((s:any)=>({name:s.def.id,pos:w.symbolView(s).pos}))];
+      for(const target of targets) {
+        const begin=performance.now();const path=w.routes.plan(origin.pos,target.pos);maxMs=Math.max(maxMs,performance.now()-begin);count++;
+        if(!path || path.slice(1).some((p:any,i:number)=>!w.navigation.segmentClear(path[i],p)))failures.push({from:origin.name,to:target.name});
+      }
+    }
+    return {count,failures,maxMs};
+  });
+  console.log('ROUTE_MATRIX',matrix);expect(matrix.count).toBe(168);expect(matrix.failures).toEqual([]);
 });

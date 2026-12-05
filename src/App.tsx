@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Recovery from "./components/Recovery";
 import Settings from "./components/Settings";
 import MobileControls from "./components/MobileControls";
 import { defaults, loadSave, type Settings as Preferences } from "./scene/save";
@@ -189,13 +190,13 @@ export default function App() {
           />
           </div>
           <Toasts items={toasts} />
-          {!journal && !settingsOpen && !reveal && (
+          {!journal && !settingsOpen && !reveal && !error && (
             <MobileControls
               onSwim={(x, y, v) => world.current?.swim(x, y, v)}
               onInteract={() => world.current?.interact()}
             />
           )}
-          {(flight || touring || sequence) && !journal && !settingsOpen && !reveal && (
+          {(flight || touring || sequence) && !journal && !settingsOpen && !reveal && !error && (
             <button
               className="skip-button"
               onClick={() => world.current?.skipSequence()}
@@ -241,17 +242,7 @@ export default function App() {
         </>
       )}
 
-      {error && introGone && (
-        <div className="modal-backdrop">
-          <div className="settings-panel" role="alert">
-            <h2>Return to the surface</h2>
-            <p>{error}</p>
-            <button onClick={() => location.reload()}>
-              Reload saved expedition
-            </button>
-          </div>
-        </div>
-      )}
+      {error && introGone && <Recovery message={error} />}
       {!introGone && (
         <Intro
           hasSave={initialSave.current}

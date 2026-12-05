@@ -58,6 +58,7 @@ test("desktop input, overlay isolation, focus, navigation and settings", async (
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console",m=>{if(m.type()==="error" || m.type()==="warning")errors.push(m.text());});
   await boot(page);
   await shot(page, "after-title");
   await page.getByRole("button", { name: /Begin the Descent/ }).click();
@@ -128,6 +129,8 @@ test("desktop input, overlay isolation, focus, navigation and settings", async (
   expect(
     await page.evaluate(() => (window as any).__world.settings.quality),
   ).toBe("medium");
+  await page.getByRole("checkbox",{name:"Reduced motion"}).check();
+  await expect(page.locator(".motion-reduced")).toHaveCount(1);
   await shot(page, "after-settings");
   await page.keyboard.press("Escape");
   await page.keyboard.press("m");
@@ -141,6 +144,7 @@ test("unique progression, tour/pearl race, frame-complete vault, treasure and re
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console",m=>{if(m.type()==="error" || m.type()==="warning")errors.push(m.text());});
   await boot(page);
   await begin(page);
   await page.evaluate(() => {

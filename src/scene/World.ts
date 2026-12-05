@@ -467,7 +467,7 @@ export class World {
       for(let node:THREE.Object3D|null=m;node;node=node.parent)if(node===this.caveA.door?.group)dynamic=true;
       this.navigation.add(m,dynamic);
     });
-    const anchors=[this.home.pos,...this.tourPois().map(p=>p.pos),...this.relics.map(r=>this.relicView(r).pos),...this.symbols.map(s=>s.pos.clone().addScaledVector(s.normal,4.2))];
+    const anchors=[this.home.pos,...this.tourPois().map(p=>p.pos),...this.relics.map(r=>this.relicView(r).pos),...this.symbols.map(s=>this.symbolView(s).pos)];
     for(const cave of [this.caveA,this.caveB])for(let i=0;i<=25;i++)anchors.push(cave.group.localToWorld(cave.point(i/25).setY(3)));
     this.routes.setAnchors(anchors);
     this.applySettings(this.settings);
@@ -1198,15 +1198,21 @@ export class World {
   }
 
   /* ----------------------------------- symbols --------------------------------- */
+  private symbolView(ent:SymbolEnt) {
+    // The Sun is on the rear church wall beside enclosing boulders. Its former
+    // 4.2-unit offset landed inside that rock bank; frame it from the clear gap.
+    const distance=ent.def.id==="sun"?2:4.2;
+    const rise=ent.def.id==="sun"?1:.4;
+    return {pos:ent.pos.clone().addScaledVector(ent.normal,distance).add(V(0,rise,0)),target:ent.pos.clone().add(V(0,-this.frameShift(distance),0))};
+  }
   private focusSymbol(ent: SymbolEnt, discover: boolean) {
     if (this.locked || this.overlay || this.revealing) return;
     this.clearInput();
     this.stopTour();
     this.saveReturn();
-    const pos = ent.pos.clone().addScaledVector(ent.normal, 4.2);
-    pos.y += 0.4;
+    const {pos,target}=this.symbolView(ent);
     const dist = this.camera.position.distanceTo(pos);
-    void this.fly(pos, ent.pos.clone().add(V(0, -this.frameShift(4.2), 0)), clamp(dist / 12, 1.3, 2.8), clamp(dist * 0.08, 0, 4), true);
+    void this.fly(pos, target, clamp(dist / 12, 1.3, 2.8), clamp(dist * 0.08, 0, 4), true);
     const first = !ent.found;
     this.audio.symbol();
     this.effects.emit(ent.pos.x, ent.pos.y, ent.pos.z, 38, { color: ent.color, speed: 3.0, life: 2.2, size: 0.55, buoy: 0.4 });
