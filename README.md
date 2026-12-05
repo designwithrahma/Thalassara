@@ -2,7 +2,7 @@
 
 An underwater expedition through a civilization that deliberately lowered itself beneath the ocean. Explore the original procedural city, uncover eight relics, illuminate five seals, awaken twelve unique corals, and discover the Sunken Vault.
 
-This V2 review branch strengthens the original game's controls, progression, saving and interface. **It is not a claim that every item in the cinematic master brief is complete.** See the [final stabilization audit](docs/FINAL_AUDIT.md) for the current bug register, 17 unit / 27 browser test results, evidence and release gates. **Preview/review only; real-device production certification is outstanding.**
+This V2 review branch strengthens the original game's controls, progression, saving and interface. **It is not a claim that every item in the cinematic master brief is complete.** See the [final stabilization audit](docs/FINAL_AUDIT.md) for the current bug register, 19 unit / 27 browser test results, evidence and release gates. **Preview/review only; real-device production certification is outstanding.**
 
 ![The expedition](docs/screenshots/after-title.jpg)
 

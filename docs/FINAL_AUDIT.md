@@ -9,7 +9,7 @@ This audit changes the existing V2, not its narrative or art direction. No produ
 - Repository: `designwithrahma/Thalassara`; audit baseline `878a2bde5b2a449aaaf2d7357094f959461b702e`.
 - Status/history/remote were inspected and fetched before changes. Recoverable baseline archive: `artifacts/polish/starting-checkpoint.tar.gz` (local delivery); the same source remains in Git history.
 - Arena fixes the session branch to `arena/275a3eb8-thalassara`. It was not possible to create/switch to the requested `thalassara-v2-polish`. Existing PR [#1](https://github.com/designwithrahma/Thalassara/pull/1) targets `main`; there was no separate V2 integration branch in the inspected remote history. This deviation was disclosed. No branch deletion, force push or merge.
-- Implementation commits: `1aa0a7b` (input/modal/audio/collision/cinematic stabilization), `4ed1a14` (Sun seal, graphics recovery and regressions), `a94edaa` (capability-aware shader preparation). Documentation/evidence follow separately.
+- Implementation commits: `1aa0a7b` (input/modal/audio/collision/cinematic stabilization), `4ed1a14` (Sun seal, graphics recovery and regressions), `a94edaa` (capability-aware shader preparation). Documentation/evidence follow separately. Later verification fixes: `4ee4e23` / `09c2684` add CI diagnostic reporting/classification and current actions; `57462a8` raises journal section-count contrast after CI measured 4.48:1.
 - Original eight relics, five glyphs, authored lore and deliberate descent story in `content.ts` remain unchanged. Reef and vault prerequisites remain independent.
 
 ## Audit and reproduction method
@@ -40,21 +40,29 @@ P0 = catastrophic/data loss/security; P1 = major control/progression failure; P2
 | POL-12 | P2 | Numeric-valid but out-of-world saved view restored outside safe water; denied restart could silently reload the same save | Pose bounds alone; removeItem failure swallowed | Validate restored view against floor/world/collision surface clearance, preserve rewards and recover home; report failed erase instead of reloading | Out-of-world pose retains one relic; quota warning; denied erase keeps current session; corrupted-save/restart regressions; **fixed for tested cases** |
 | POL-13 | P2 | Empty journal records scrolled by mouse but were not keyboard-focusable; hint text measured below 4.5:1 | No focusable scroll region; low-alpha text | Named tab-focusable records/story regions; increase only failing journal text contrast | Axe selected WCAG A/AA rules: zero violations across 5 tested states; **fixed in scanned states** |
 | POL-14 | P2 | Oracle’s Tablet appeared as a thin vertical line during inspection | Its front plane was perpendicular to the inspection direction and continued spinning | Face the inscribed plane toward inspection water and hold orientation while its story is open | Dot product > .95, stable rotation regression, rendered readable tablet; **fixed** |
-| POL-15 | P2 | Unsupported parallel shader extension produced startup warnings | compileAsync queried an optional unavailable extension | Feature detection chooses synchronous compile when unavailable; explicit info diagnostic, existing shader-error recovery retained | Normal desktop/progression now require zero console errors **and warnings**; **fixed**, no console filtering |
+| POL-15 | P2 | Unsupported parallel shader extension produced startup warnings | compileAsync queried an optional unavailable extension | Feature detection chooses synchronous compile when unavailable; explicit info diagnostic, existing shader-error recovery retained | Normal desktop/progression now require zero console errors **and unexpected application warnings**; screenshot driver readback stalls are retained separately; **fixed**, no console filtering |
 | POL-16 | P2 | Graphics recovery had no dedicated focus containment; fullscreen denial disappeared silently | Error panel did not use shared dialog semantics; swallowed fullscreen promise | Focus-contained reload-only recovery; inert/hide unrelated controls; report fullscreen denial | Context-loss handler/reload control/disposal regression; fullscreen rejection UI implemented, native fullscreen device test unavailable; **fixed/hardened** |
 
 Additional hardening: safe-water return falls back to an explicit recovery reposition if a path cannot be found; journal cannot reveal an undiscovered relic via its public helper; moved vault collider bounds are refreshed; paused/hidden audio scheduling is stopped; AudioContext construction failure allows silent continuation; reduced-motion preference also controls DOM transitions; disposed development inspectors no longer retain the World. These are not all claimed as separately baseline-reproduced defects.
 
+## Independent CI findings and resolution
+
+GitHub CI initially rejected Chromium's `GL Driver Message … GPU stall due to ReadPixels` screenshot diagnostics as application warnings. These were not silently filtered or suppressed: `consoleAudit.ts` now records the exact narrow driver diagnostic verbatim to the transcript and structured test annotations. All console errors and every other warning remain fatal in the audited desktop/progression suites. Two unit tests guard that classification. The driver stalls remain performance evidence and part of the preview-only readiness decision.
+
+The next independent run caught one remaining genuine journal contrast failure: section counts at 4.48:1 versus the required 4.5:1. `57462a8` increases their contrast margin; no axe rule was disabled. CI actions were updated from deprecated Node20-based v4 releases to the inspected current v7 releases. GitHub annotation reporting makes future failures readable through checks even when redirected log storage is inaccessible from this sandbox.
+
+The final **push CI run [47470704760](https://github.com/designwithrahma/Thalassara/actions/runs/47470704760) passed** on `57462a8c2837a573d0348819d74422a3b6aa25c5`: install/check/browser/artifact steps all succeeded. [Run metadata](evidence/polish-ci-run.json), [successful summary annotation](evidence/polish-ci-annotations.json), [initial driver failure](evidence/polish-ci-initial-driver-failure.json), [contrast failure](evidence/polish-ci-contrast-failure.json). Documentation-only follow-up commits do not change the verified runtime or test logic.
+
 ## Final verification
 
-Verified implementation: `a94edaa` and preceding commits. Documentation-only follow-up does not change runtime.
+Verified implementation: `57462a8` and preceding commits. Documentation-only follow-up does not change runtime.
 
 | Gate | Result |
 |---|---|
 | Lockfile install | `npm ci` passed; 219 audited packages |
 | TypeScript / lint | `npm run typecheck`, `npm run lint`: pass |
-| Unit tests | **17 passed**, 3 files (save, volume collision, camera routing) |
-| Browser tests | **27 passed**, 1 worker, **7.6 minutes** in final complete run |
+| Unit tests | **19 passed**, 4 files (save, volume collision, camera routing, diagnostic classification) |
+| Browser tests | **27 passed**, 1 worker, **7.4 minutes** sandbox; independent GitHub CI **27 passed / 4.3 minutes**, complete job 4m53s |
 | Selected axe rules | Zero violations in title, HUD, journal, settings, relic story; WCAG2 A/AA + WCAG2.1 AA tags |
 | Gameplay | All 8 relics, all 5 seals, 12 unique coral activations, repeat protection, clam/pearl, door, chest, continued exploration, complete reload |
 | Interruption | Tour/reef race, cancellation promises, earned reward retention, chest skip, overlay/input isolation |
@@ -78,7 +86,7 @@ Browser tests actually render WebGL, use mouse/keyboard/DOM pointer events, and 
 
 At fixed plaza after shadow preparation, Auto/Medium/High/Ultra at DPR1: **143 calls / 234,885 triangles / 2,496 points**; Low DPR .7: **131 / 222,655 / 1,521**. High/Ultra are capped by DPR1, so distinct high-DPI costs were not measured. Content counts are unchanged from the previous milestone. Low disables shafts/shadows; all presets preserve interactions.
 
-Live-scene navigation micro-sample: 2,000 identical unobstructed moves, baseline 878a2bd **72.2 ms total**, new volume sweep **32.9 ms total**. This is a narrow CPU observation, not a whole-game speedup. Final separate 500-call run averaged **.037 ms/resolve**. Eight plaza route plans took approximately **.1–9 ms**; the 168-pair stress matrix had a **67.9 ms** worst single plan. Routing can cause a brief main-thread hitch; it is on-demand rather than per-frame.
+Live-scene navigation micro-sample: 2,000 identical unobstructed moves, baseline 878a2bd **72.2 ms total**, new volume sweep **32.9 ms total**. This is a narrow CPU observation, not a whole-game speedup. Final separate 500-call run averaged **.0308 ms/resolve**. Eight plaza route plans took approximately **.2–4.1 ms**; the 168-pair stress matrix had a **62.4 ms** worst single plan in the final sample (earlier valid-route runs reached 72.3 ms). Routing can cause a brief main-thread hitch; it is on-demand rather than per-frame.
 
 Actual running-world Low RAF sample: 4 warm-up intervals discarded, 24 retained; **mean 465.95 ms, median 16.7 ms, p95 2866.6 ms**, extreme software-render/compositor stalls. The sandbox does **not** meet the 30–60 FPS target. Prior milestone 12-interval Low mean was 416.66 ms under the same broad environment, but different short samples/variance prohibit an improvement or regression ratio. Command submission timing is not used as FPS. See [performance report](PERFORMANCE.md).
 

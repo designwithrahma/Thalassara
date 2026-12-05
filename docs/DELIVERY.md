@@ -23,7 +23,7 @@ The review archive is a supplemental local delivery artifact containing tracked 
 
 The independent follow-up audit starts at `878a2bd` and is documented in [FINAL_AUDIT.md](FINAL_AUDIT.md). It fixes modal/revisit handoffs, touch-look/blur/multitouch, audio preference routing, adaptive quality resets, swept-volume collision and solid-aware camera routing, Sun/tablet framing, chest timing, storage failure and recovery accessibility.
 
-**Current checks: 17 unit tests and 27 browser tests passed**, including 168 camera-route pairs, five axe-scanned UI states and two production scenarios. Fresh lockfile install, types/lint/build and npm audit (0 findings) passed. Current single HTML is approximately 1.080 MB / 301 kB gzip. Readiness is **preview/review only**. The updated local artifact is `artifacts/THALASSARA-V2-polish-review.zip`; production HTML is inside it.
+**Current checks: 19 unit tests and 27 browser tests passed**, including 168 camera-route pairs, five axe-scanned UI states and two production scenarios. Fresh lockfile install, types/lint/build and npm audit (0 findings) passed. Current single HTML is approximately 1.080 MB / 301 kB gzip. Readiness is **preview/review only**. The updated local artifact is `artifacts/THALASSARA-V2-polish-review.zip`; production HTML is inside it.
 
 ## Historical preceding-milestone verification
 

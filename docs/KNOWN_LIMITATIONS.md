@@ -12,13 +12,13 @@
 - Frame-complete chest narrative/skip settlement, earned reward retention, complete reload restoration, continued exploration.
 - Storage quota/denied erase/out-of-world pose recovery; readable tablet and Sun framing.
 - Live audio bus configuration and pause/resume; capability-aware shader warmup; explicit focus-contained graphics recovery.
-- **17 unit and 27 browser tests passed**. Axe selected WCAG A/AA rules found no violations in five scanned UI states. Fifteen viewport sizes received overflow/settings interaction checks.
+- **19 unit and 27 browser tests passed**. Axe selected WCAG A/AA rules found no violations in five scanned UI states. Fifteen viewport sizes received overflow/settings interaction checks.
 
 These checks use software Chromium and controlled scene fixtures; see the audit for the distinction between actual inputs, staged poses, frame-driven progression and production smoke/restore tests.
 
 ## Known remaining limitations
 
-- **Target-device performance is unverified.** Actual sandbox Low RAF intervals have severe stalls (24-frame mean ~466 ms, p95 ~2867 ms). This environment does not meet the 30–60 FPS target. It is not representative enough to certify a real GPU or phone. Route planning is on demand but the 168-pair test observed one plan around 68 ms.
+- **Target-device performance is unverified.** Actual sandbox Low RAF intervals have severe stalls (24-frame mean ~466 ms, p95 ~2867 ms). This environment does not meet the 30–60 FPS target. It is not representative enough to certify a real GPU or phone. Route planning is on demand but the 168-pair test observed one plan 62.4 ms in the final sample (earlier valid-route runs reached 72.3 ms).
 - **Physical devices / cross-browser:** only Linux Chromium/SwiftShader was tested. Safari, Firefox, Edge, real Mobile Chrome/Safari, multi-finger device use, notches/browser chrome, fullscreen permission transitions and thermal/battery behaviour remain unverified.
 - **Creatures:** original procedural fish/manta/jelly behaviours lack comprehensive architecture avoidance and may intersect solids. No creatures were hidden to mask this.
 - **Collision/routing:** swept volume checks cover registered structural meshes and the moving vault door, not every decorative/transparent/creature object. Tested routes are collision checked; arbitrary manually forged inside-solid poses are not completely classified by a general closed-volume test. The planner can refuse an unrouteable transition and safe return provides recovery; arbitrary geometry/path combinations are not exhaustively proven.

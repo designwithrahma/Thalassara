@@ -59,15 +59,17 @@ Original single HTML: approximately 975.86 kB / 268.81 kB gzip. V2 after impleme
 
 Real GPU/laptop/phone benchmarks, thermal/battery tests, GPU timer queries, long-session memory profiling, spatial creature obstacle avoidance, distance LOD, progressive/zone loading and advanced post-processing budgets remain unverified or unimplemented. Auto currently only lowers resolution and does not increase it after recovery. Medium/High/Ultra chiefly differ by resolution; there is no separate advanced Ultra effects pipeline.
 
-## Stabilization follow-up (baseline `878a2bd` → `a94edaa`)
+## Stabilization follow-up (baseline `878a2bd` → `57462a8`)
 
 See [FINAL_AUDIT.md](FINAL_AUDIT.md) and the new [quality/CPU JSON](evidence/polish-measurements.json) / [live RAF JSON](evidence/polish-live-performance.json). This section supersedes any older size/count claims above for the current revision; the original measurements remain historical evidence.
 
 - Final single HTML: **1,079,836 bytes**, reported **301.15 kB gzip**. No runtime accessibility-test dependency is included.
 - Repeated fixed-plaza rendering after shadow warmup: Low remains 131 calls / 222,655 triangles / 1,521 points; all other presets at DPR1 remain 143 / 234,885 / 2,496. High/Ultra high-DPI behaviour is not measured by this sample.
 - Live-scene CPU-only comparison, 2,000 identical small plaza moves: prior directional navigation **72.2 ms total**, new swept-volume navigation **32.9 ms total**. One narrow micro-sample, not whole-game FPS or guaranteed speedup. Static collider world transforms/AABBs are cached; dynamic door transforms update when moved.
-- Final separate sample: 500 navigation calls averaged **.037 ms**. Eight plaza path queries ranged **.1–9 ms**. Expanded 168-pair routing max was **67.9 ms**, so occasional route-planning main-thread hitches remain a profiling concern. The planner runs on transitions, not every frame.
+- Final separate sample: 500 navigation calls averaged **.0308 ms**. Eight plaza path queries ranged **.2–4.1 ms**. Expanded 168-pair routing max was **62.4 ms** in the final sample (earlier valid-route samples reached 72.3 ms), so occasional route-planning main-thread hitches remain a profiling concern. The planner runs on transitions, not every frame.
 - Real running Low world, 960×600: four warm-up RAF intervals discarded, then **24 intervals**, mean **465.95 ms**, median **16.7 ms**, p95 **2866.6 ms**. These compositor/software-renderer stalls make the sandbox unsuitable for FPS certification. The prior twelve-interval Low mean 416.66 ms is not a controlled enough comparison to assert a regression or stable improvement.
 - Unrelated settings now preserve Auto's adapted DPR. Paused/hidden audio suspends, and paused/hidden rendering still stops. Neither this change nor low command-submission timing proves target-device frame-rate compliance.
+
+Standard Chromium CI also reports `GPU stall due to ReadPixels` during screenshot capture. These driver diagnostics are retained verbatim in test transcript/structured annotations, not hidden or presented as application exceptions. Their presence reinforces the need for real performance profiling.
 
 The final review remains **preview-only** pending real-device sustained CPU/GPU/frame-time/memory and thermal/battery measurements. No fabricated 60 FPS result or Lighthouse-equivalent WebGL certification is claimed.

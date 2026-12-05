@@ -57,46 +57,46 @@
       "shafts": true
     }
   ],
-  "navigationMs": 0.037,
+  "navigationMs": 0.030800000000745058,
   "paths": [
     {
       "name": "The Colossus: a king who ruled by listening",
-      "milliseconds": 0.2999999998137355,
+      "milliseconds": 0.40000000037252903,
       "waypoints": 2
     },
     {
       "name": "The Temple of Tides",
-      "milliseconds": 4.900000000372529,
+      "milliseconds": 3.200000001117587,
       "waypoints": 2
     },
     {
       "name": "The Eastern Hall: dome, minarets and a silent courtyard",
-      "milliseconds": 2.400000000372529,
+      "milliseconds": 2.900000000372529,
       "waypoints": 2
     },
     {
       "name": "The Bell Church, still standing tall",
-      "milliseconds": 6.599999999627471,
+      "milliseconds": 3.699999999254942,
       "waypoints": 2
     },
     {
       "name": "The Southeast Reef: touch the corals to wake them",
-      "milliseconds": 0.09999999962747097,
+      "milliseconds": 0.19999999925494194,
       "waypoints": 2
     },
     {
       "name": "The Southwest Reef",
-      "milliseconds": 6.1000000005587935,
+      "milliseconds": 3.300000000745058,
       "waypoints": 2
     },
     {
       "name": "A sealed cave to the north-west…",
-      "milliseconds": 9,
+      "milliseconds": 4.099999999627471,
       "waypoints": 2
     },
     {
       "name": "…and the Glimmering Grotto to the north-east",
-      "milliseconds": 4.7999999998137355,
+      "milliseconds": 3.700000001117587,
       "waypoints": 2
     }
   ]

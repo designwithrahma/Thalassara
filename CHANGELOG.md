@@ -9,7 +9,7 @@
 - Suspend paused audio and separate live ambient/effects buses; preserve Auto adaptation across unrelated settings.
 - Corrected edge-on tablet inspection, journal contrast/keyboard scrolling, reduced-motion DOM transitions and graphics-recovery focus.
 - Select synchronous shader preparation when parallel compilation is unsupported; show fullscreen denial rather than silently ignoring it.
-- Added regressions: 17 unit / 27 browser tests pass; 168 route-pair checks, five axe-scanned UI states, production no-debug/restore scenarios and 15 responsive sizes.
+- Added regressions: 19 unit / 27 browser tests pass; 168 route-pair checks, five axe-scanned UI states, production no-debug/restore scenarios and 15 responsive sizes.
 - Refreshed actual screenshots, raw measurements and detailed [final audit](docs/FINAL_AUDIT.md). Preview/review only; target-device performance, cross-browser and physical accessibility/audio checks remain release gates.
 
 
